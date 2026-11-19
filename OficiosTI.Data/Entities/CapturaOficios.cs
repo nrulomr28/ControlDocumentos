@@ -36,7 +36,7 @@ namespace OficiosTI.Data.Entities
         public string? UsuarioCaptura {  get; set; }
         public int? IdUsuario {  get; set; }
         public DateTime? FechaCaptura { get; set; }
-        public int? Activo { get; set; }
+        public int? Borrado { get; set; }
 
     }
 }

@@ -14,7 +14,7 @@ namespace OficiosTI
         private readonly OficiosContext _context;
         private OficioRespuestaService _service;
         public FrmTickets(OficiosContext context)
-        {
+        {   
             _context = context;
             _service = new OficioRespuestaService(_context);
             InitializeComponent();
@@ -29,21 +29,24 @@ namespace OficiosTI
             CargarStatus();
             CargarPrioridad();
             CargarComboSuplente();
+            // CargarComboAnalista();
+            cmbOficina.SelectedIndexChanged +=
+            cmbOficina_SelectedIndexChanged;
             string org = _service.ObtenerUnidadOrganizativa();
             int idOficina = _service.ObtenerUnidadOrgId(org);
             ObtenerSegmentoDeRed();
             AplicarPermisosInterfaz(idOficina);   //// BOTONES PARA ASIGNAR NUMERO DE OFICIO   /// FALTA MOVERLO A TABLA DE USUARIOS 
             // permisos a los botones
-            string usuarioDominioLogueado = _service.ObtenerDominioYUsuario();     
+            string usuarioDominioLogueado = _service.ObtenerDominioYUsuario();
             /// MOSTRAR EL COMBO DE SUPLENTE SOLO AL JEFE O AL SUPLENTE 
             var usuarioActual = _context.Usuarios
                                .Where(y => y.UsuarioDominio == usuarioDominioLogueado)
                                .Select(y => new
-                               {                                  
+                               {
                                    y.Jefe,
                                    y.SuplenteJefe
                                })
-                               .FirstOrDefault();       
+                               .FirstOrDefault();
             bool esJefe = false;
             if (usuarioActual != null)
             {
@@ -54,6 +57,7 @@ namespace OficiosTI
                     lblSuplente.Visible = true;
                     btnSuplente.Visible = true;
                     lblSuplenteAsignado.Visible = true;
+                    CargarAsignarOficinas();
                 }
                 else
                 {
@@ -61,6 +65,10 @@ namespace OficiosTI
                     lblSuplente.Visible = false;
                     btnSuplente.Visible = false;
                     lblSuplenteAsignado.Visible = false;
+                    cmbOficina.Visible = false;
+                    lbOficina.Visible = false;
+                    CmbUsuario.Visible = false;
+                    lbUsuario.Visible = false;
                 }
             }
             this.Font = new Font("Gotham", 10F, FontStyle.Regular, GraphicsUnit.Point);
@@ -85,14 +93,141 @@ namespace OficiosTI
                    }
          }
         */
+        private void cmbOficina_SelectedIndexChanged(
+            object sender, EventArgs e)
+        {
+            CmbUsuario.DataSource = null;
+            CmbUsuario.SelectedIndex = -1;
+            CmbUsuario.Enabled = false;
+            if (cmbOficina.SelectedIndex < 0 ||
+                cmbOficina.SelectedValue == null)
+            {
+                return;
+            }
+            if (!int.TryParse(
+                cmbOficina.SelectedValue.ToString(),
+                out int oficinaId))
+            {
+                return;
+            }
+            CargarComboAnalista(oficinaId);
+        }
 
-        private void AplicarPermisosInterfaz(int oficinaId)    
-        {   /// permisos del boton para asignar los oficios de los demas departamentos 
+        private void CargarAsignarOficinas()
+        {
+            cmbOficina.SelectedIndexChanged -=
+            cmbOficina_SelectedIndexChanged;
+            try
+            {
+                bool esUsuarioGlobal = _service.EsUsuarioGlobal();
+                var query = _context.Oficinas.AsQueryable();
+                if (esUsuarioGlobal)
+                {
+                    query = query.Where(x => x.OficinasId < 7);
+                }
+                else
+                {
+                    string org = _service.ObtenerUnidadOrganizativa();
+                    int idorg = _service.ObtenerUnidadOrgId(org);
+                    query = query.Where(x => x.OficinasId == idorg);
+                }
+                var oficinasDisponibles = query
+                    .OrderBy(x => x.OficinasNombre)
+                    .Select(x => new
+                    {
+                        x.OficinasId,
+                        x.OficinasNombre
+                    })
+                    .ToList();
+                CmbUsuario.DataSource = null;
+                CmbUsuario.SelectedIndex = -1;
+                CmbUsuario.Enabled = false;
+                CmbUsuario.DropDownStyle = ComboBoxStyle.DropDownList;
+                cmbOficina.DataSource = null;
+                cmbOficina.DisplayMember = "OficinasNombre";
+                cmbOficina.ValueMember = "OficinasId";
+                cmbOficina.DropDownStyle = ComboBoxStyle.DropDownList;
+                cmbOficina.DataSource = oficinasDisponibles;
+                if (esUsuarioGlobal)
+                {
+                    cmbOficina.SelectedIndex = -1;
+                    cmbOficina.Enabled = true;
+                }
+                else
+                {
+                    if (oficinasDisponibles.Count > 0)
+                    {
+                        cmbOficina.SelectedIndex = 0;
+                        int oficinaId = oficinasDisponibles[0].OficinasId;
+                        CargarComboAnalista(oficinaId);
+                    }
+                    else
+                    {
+                        cmbOficina.SelectedIndex = -1;
+                    }
+                    cmbOficina.Enabled = false;
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                $"Error al cargar oficinas: {ex.Message}",
+                "Error de Carga",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+            }
+            finally
+            {
+                cmbOficina.SelectedIndexChanged +=
+                cmbOficina_SelectedIndexChanged;
+            }
+        }
+
+
+        private void CargarComboAnalista(int oficinaId)
+        {
+            try
+            {
+                var analistas = _context.Usuarios
+                    .Where(x =>
+                        x.IdOficina == oficinaId &&
+                        x.Activo == 1)
+                    .OrderBy(x => x.Nombre)
+                    .ToList();
+                CmbUsuario.DataSource = null;
+                CmbUsuario.DisplayMember = "NombreCompleto";
+                CmbUsuario.ValueMember = "UsuarioAnterior";
+                CmbUsuario.DataSource = analistas;
+                CmbUsuario.SelectedIndex = -1;
+                CmbUsuario.Enabled = analistas.Count > 0;
+                if (analistas.Count == 0)
+                {
+                    MessageBox.Show(
+                        "No se encontraron analistas activos para la oficina seleccionada.",
+                        "Aviso",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information);
+                }
+            }
+            catch (Exception ex)
+            {
+                CmbUsuario.DataSource = null;
+                CmbUsuario.Enabled = false;
+                MessageBox.Show(
+                    $"Error al cargar los analistas: {ex.Message}",
+                    "Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+        }
+
+        private void AplicarPermisosInterfaz(int oficinaId)
+        {
             int miOficinaId = _service.ObtenerUnidadOrgId(_service.ObtenerUnidadOrganizativa());
             bool tienePermiso = _context.Oficinas
                                        .Any(x => x.OficinasId == miOficinaId && x.Permiso == 1);
-            btnAsignar.Visible = tienePermiso;    /// numeros de oficio para respuestas con origen  =1
-            btnSinTicket.Visible = tienePermiso;  /// numeros de oficio para respuestas sin origen  =1
+            btnAsignar.Visible = tienePermiso;
+            btnSinTicket.Visible = tienePermiso;
         }
 
         protected override void OnLoad(EventArgs e)
@@ -118,7 +253,6 @@ namespace OficiosTI
         }
         private void ObtenerOrganizacion()
         {
-            // lbOrganizacion.Text = $"Departamento: {_service.ObtenerUnidadOrganizativa()}";
             LabelTitulo.Text = $"Tickets - {_service.ObtenerUnidadOrganizativa()} TI";
         }
 
@@ -252,35 +386,35 @@ namespace OficiosTI
             public string NombreCompleto { get; set; }
             public int? SuplenteJefe { get; set; }
             public int UsuarioAnterior { get; set; }
-            public int? Jefe { get; set; }         
+            public int? Jefe { get; set; }
         }
 
         private void CargarComboSuplente()
         {
             try
             {
-                int miOficinaId = _service.ObtenerUnidadOrgId(_service.ObtenerUnidadOrganizativa());               
+                int miOficinaId = _service.ObtenerUnidadOrgId(_service.ObtenerUnidadOrganizativa());
                 var usuariosSuplentes = _context.Usuarios
                     .Where(x => x.IdOficina == miOficinaId &&
                                 x.Activo == 1 &&
                                 x.Jefe == 0)
-                    .Select(x => new ItemComboUsuario 
+                    .Select(x => new ItemComboUsuario
                     {
                         NombreCompleto = x.NombreCompleto,
                         SuplenteJefe = x.SuplenteJefe,
                         UsuarioAnterior = x.UsuarioAnterior,
                         Jefe = x.Jefe
                     })
-                    .ToList();               
-                var listaCombo = new List<ItemComboUsuario>();   
-                listaCombo.Add(new ItemComboUsuario 
+                    .ToList();
+                var listaCombo = new List<ItemComboUsuario>();
+                listaCombo.Add(new ItemComboUsuario
                 {
                     NombreCompleto = "-- SIN SUPLENTE --",
                     SuplenteJefe = 0,
                     UsuarioAnterior = 0,
                     Jefe = 0
                 });
-                listaCombo.AddRange(usuariosSuplentes);                
+                listaCombo.AddRange(usuariosSuplentes);
                 cmbSuplente.DisplayMember = "NombreCompleto";
                 cmbSuplente.ValueMember = "UsuarioAnterior";
                 cmbSuplente.DataSource = listaCombo;
@@ -301,7 +435,7 @@ namespace OficiosTI
                 MessageBox.Show($"Error al cargar los analistas: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
-   
+
         private void CargarTickets()
         {
             string textoBuscar = TextBuscar.Text.Trim();
@@ -309,10 +443,10 @@ namespace OficiosTI
             string status = ComboStatus.SelectedValue?.ToString() ?? "";
             int miOficinaId = _service.ObtenerUnidadOrgId(_service.ObtenerUnidadOrganizativa());
             bool esUsuarioGlobal = _service.EsUsuarioGlobal();
-            DateTime fechaLimite = DateTime.Now.AddMonths(-2);
+            DateTime fechaLimite = DateTime.Now.AddMonths(-5);
             string usuarioDominioLogueado = _service.ObtenerDominioYUsuario();
             // var usuarioActual = _context.Usuarios
-            //                               .FirstOrDefault(y => y.UsuarioDominio == usuarioDominioLogueado);
+            //                     .FirstOrDefault(y => y.UsuarioDominio == usuarioDominioLogueado);
             var usuarioActual = _context.Usuarios
                                .Where(y => y.UsuarioDominio == usuarioDominioLogueado)
                                .Select(y => new
@@ -339,7 +473,6 @@ namespace OficiosTI
                 MessageBox.Show($"No se encontró el usuario en la BD. \nTexto buscado exactamente: '{usuarioDominioLogueado}'", "Error de Sesión", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
-
             var query = _context.Ticket.AsQueryable();
             if (esUsuarioGlobal)
             {
@@ -351,14 +484,12 @@ namespace OficiosTI
                 query = query.Where(t => t.OficinasId == miOficinaId);
             }
             else
-            {
-                // ANALISTA
+            {    // ANALISTA
                 //    string idBuscado = idUsuarioActual.ToString();
                 query = query.Where(t => t.OficinasId == miOficinaId
                                && t.TicketUUsuario == idUsuarioActual);
             }
             query = query.Where(t => t.TicketFecha >= fechaLimite);
-
             if (!string.IsNullOrWhiteSpace(textoBuscar))
             {
                 query = query.Where(t => t.TicketPersona.Contains(textoBuscar) ||
@@ -368,12 +499,10 @@ namespace OficiosTI
             {
                 query = query.Where(t => t.TicketPrioridad == prioridad);
             }
-
             if (!string.IsNullOrWhiteSpace(status) && int.TryParse(status, out int statusId))
             {
                 query = query.Where(t => t.Cat_TicketStatusId == statusId);
             }
-
             var tickets = query
                 .Select(t => new TicketGridModel
                 {
@@ -393,13 +522,17 @@ namespace OficiosTI
                         .Select(o => o.OficinasNombre)
                         .FirstOrDefault(),
                     NumeroOficio = _context.OficioRespuesta
-                        .Where(o => o.TicketId == t.TicketId && o.Borrado==0)
+                        .Where(o => o.TicketId == t.TicketId && o.Borrado == 0)
                         .Select(o => o.NumeroOficio)
                         .FirstOrDefault(),
                     /// TABLA DE TICKETS SIN OFICIOS 
                     EstadoSinOficio = _context.Ticket_SinOficio
                         .Where(s => s.TicketId == t.TicketId)
                         .Select(s => s.Cat_TicketStatusStatus)
+                        .FirstOrDefault(),
+                    Asignado = _context.Usuarios
+                        .Where(u => u.UsuarioAnterior == t.TicketUUsuario)
+                        .Select(u => u.NombreCompleto)
                         .FirstOrDefault()
                 })
                 // Ordenamiento personalizado
@@ -623,7 +756,7 @@ namespace OficiosTI
             var gridItem = (TicketGridModel)DataGridTickets.Rows[e.RowIndex].DataBoundItem as TicketGridModel;
             if (gridItem == null)
                 return;
-           // int ticketId = int.Parse(gridItem.TicketId);
+            // int ticketId = int.Parse(gridItem.TicketId);
             var ticket = _context.Ticket.Find(gridItem.TicketId);
             if (ticket == null)
             {
@@ -701,79 +834,236 @@ namespace OficiosTI
         //    ConfigurarGrid();
         //}
 
-        private void BtnBuscar_Click(object sender, EventArgs e)   ////  BUSCAR POR GLOBAL O USUARIO NORMAL 
-        {
-            string texto = TextBuscar.Text.Trim();
-            string prioridad = ComboPrioridad.Text;
-            string status = ComboStatus.SelectedValue?.ToString() ?? "";
-            string org = _service.ObtenerUnidadOrganizativa();
-            int idorg = _service.ObtenerUnidadOrgId(org);
-            var query = _context.Ticket.AsQueryable();
-            bool esUsuarioGlobal = _service.EsUsuarioGlobal();
-            if (esUsuarioGlobal)
+        private void BtnBuscar_Click(object sender, EventArgs e)
+        {   
+            try
             {
-                query = query.Where(t => t.id_of != null && t.Cat_TicketStatusId >= 1); /// USUARIO GLOBAL VE TODOS LOS TICKETS PARA CERRARLOS SI SE EQUIVOCAN
-            }
-            else
-            {
-             // query = query.Where(t => t.OficinasId == miOficinaId && t.id_of != null && t.Cat_TicketStatusId > 1);
-                query = query.Where(t => t.OficinasId == idorg);
-            }
-            // query = query.Where(t => t.TicketFecha >= fechaLimite);
-            // query = query.Where(t => t.OficinasId == idorg);
-            if (!string.IsNullOrWhiteSpace(texto))
-            {
-                query = query.Where(t =>
-                    t.TicketPersona.Contains(texto) ||
-                    t.TicketAsunto.Contains(texto) ||
-                    t.TicketId.ToString().Contains(texto));
-            }
-
-            if (!string.IsNullOrWhiteSpace(prioridad) &&
-                !prioridad.Equals("TODOS", StringComparison.OrdinalIgnoreCase))
-            {
-                query = query.Where(t => t.TicketPrioridad == prioridad);
-            }
-            if (!string.IsNullOrWhiteSpace(status) && int.TryParse(status, out int statusId))
-            {
-                query = query.Where(t => t.Cat_TicketStatusId == statusId);
-            }
-            var tickets = query
-                .Select(t => new TicketGridModel
+                string texto = TextBuscar.Text.Trim();
+                string prioridad = ComboPrioridad.Text.Trim();
+                // OBTENER ESTATUS
+                int? statusId = null;
+                if (ComboStatus.SelectedIndex >= 0 &&
+                    ComboStatus.SelectedValue != null &&
+                    int.TryParse(
+                        ComboStatus.SelectedValue.ToString(),
+                        out int idStatus))
                 {
-                    TicketId = t.TicketId,
-                    TicketPersona = t.TicketPersona,
-                    TicketAsunto = t.TicketAsunto,
-                    TicketPrioridad = t.TicketPrioridad,
-                    TicketFecha = t.TicketFecha,
-                    Cat_TicketStatusId = t.Cat_TicketStatusId,
-                    // PRIMER TABLA DE ESTADOS
-                    EstadoTicket = _context.Cat_TicketStatus
-                        .Where(o => o.Cat_TicketStatusId == t.Cat_TicketStatusId)
-                        .Select(o => o.Cat_TicketStatusStatus)
-                        .FirstOrDefault(),
-                    OficinasNombre = _context.Oficinas
-                        .Where(o => o.OficinasId == t.OficinasId)
-                        .Select(o => o.OficinasNombre)
-                        .FirstOrDefault(),
+                    statusId = idStatus;
+                }
+                // OBTENER OFICINA SELECCIONADA
+                int? oficinaId = null;
+                if (cmbOficina.SelectedIndex >= 0 &&
+                    cmbOficina.SelectedValue != null &&
+                    int.TryParse(
+                        cmbOficina.SelectedValue.ToString(),
+                        out int idOficina))
+                {
+                    oficinaId = idOficina;
+                }
+                int? usuarioId = null;
+                if (CmbUsuario.SelectedIndex >= 0 &&
+                    CmbUsuario.SelectedValue != null &&
+                    int.TryParse(
+                        CmbUsuario.SelectedValue.ToString(),
+                        out int idUsuario))
+                {
+                    usuarioId = idUsuario;
+                }
+                // VERIFICAR TIPO DE USUARIO
+                bool esUsuarioGlobal = _service.EsUsuarioGlobal();
+                var query = _context.Ticket.AsQueryable();
+                // FILTRAR SEGÚN PERMISOS
+                if (esUsuarioGlobal)
+                {
+                    query = query.Where(t =>
+                        //  t.id_of != null &&
+                        t.Cat_TicketStatusId >= 1);
+                }
+                else
+                {
+                    string org = _service.ObtenerUnidadOrganizativa();
+                    int idorg = _service.ObtenerUnidadOrgId(org);
 
-                    NumeroOficio = _context.OficioRespuesta
-                        .Where(o => o.TicketId == t.TicketId && o.Borrado == 0)
-                        .Select(o => o.NumeroOficio)
-                        .FirstOrDefault(),
-                    /// TABLA DE ESTADOS SIN OFICIO 
-                    EstadoSinOficio = _context.Ticket_SinOficio
-                        .Where(s => s.TicketId == t.TicketId)
-                        .Select(s => s.Cat_TicketStatusStatus)
-                        .FirstOrDefault()
-                })
-                .OrderByDescending(t => t.TicketFecha)
-                .ToList();
-            DataGridTickets.DataSource = null;
-            DataGridTickets.DataSource = new BindingSource { DataSource = tickets };
-            ConfigurarGrid();
+                    query = query.Where(t =>
+                        t.OficinasId == idorg);
+                }
+                // FILTRO POR TEXTO
+                if (!string.IsNullOrWhiteSpace(texto))
+                {
+                    query = query.Where(t =>
+                        t.TicketPersona.Contains(texto) ||
+                        t.TicketAsunto.Contains(texto) ||
+                         t.TicketMensaje.Contains(texto) ||
+                        t.TicketId.ToString().Contains(texto));
+                }
+                // FILTRO POR OFICINA
+                if (oficinaId.HasValue)
+                {
+                    query = query.Where(t =>
+                        t.OficinasId == oficinaId.Value);
+                }
+                if (usuarioId.HasValue)
+                {
+                    query = query.Where(t =>
+                        t.TicketUUsuario == usuarioId.Value);
+                }
+                // FILTRO POR PRIORIDAD
+                if (!string.IsNullOrWhiteSpace(prioridad) &&
+                    !prioridad.Equals(
+                        "TODOS",
+                        StringComparison.OrdinalIgnoreCase))
+                {
+                    query = query.Where(t =>
+                        t.TicketPrioridad == prioridad);
+                }
+                // FILTRO POR ESTATUS
+                if (statusId.HasValue && statusId.Value > 0)
+                {
+                    query = query.Where(t =>
+                        t.Cat_TicketStatusId == statusId.Value);
+                }
+                // CONSULTAR RESULTADOS
+                var tickets = query
+                    .Select(t => new TicketGridModel
+                    {
+                        TicketId = t.TicketId,
+                        TicketPersona = t.TicketPersona,
+                        TicketAsunto = t.TicketAsunto,
+                        TicketPrioridad = t.TicketPrioridad,
+                        TicketFecha = t.TicketFecha,
+                        Cat_TicketStatusId = t.Cat_TicketStatusId,
+                        EstadoTicket = _context.Cat_TicketStatus
+                            .Where(o =>
+                                o.Cat_TicketStatusId ==
+                                t.Cat_TicketStatusId)
+                            .Select(o => o.Cat_TicketStatusStatus)
+                            .FirstOrDefault(),
+                        OficinasNombre = _context.Oficinas
+                            .Where(o =>
+                                o.OficinasId == t.OficinasId)
+                            .Select(o => o.OficinasNombre)
+                            .FirstOrDefault(),
+                        NumeroOficio = _context.OficioRespuesta
+                            .Where(o =>
+                                o.TicketId == t.TicketId &&
+                                o.Borrado == 0)
+                            .Select(o => o.NumeroOficio)
+                            .FirstOrDefault(),
+                        EstadoSinOficio = _context.Ticket_SinOficio
+                            .Where(s =>
+                                s.TicketId == t.TicketId)
+                            .Select(s => s.Cat_TicketStatusStatus)
+                            .FirstOrDefault(),
+                        Asignado = _context.Usuarios
+                            .Where(u =>
+                                u.UsuarioAnterior ==
+                                t.TicketUUsuario)
+                            .Select(u => u.NombreCompleto)
+                            .FirstOrDefault()
+                    })
+                    .OrderByDescending(t => t.TicketFecha)
+                    .ToList();
+                // ACTUALIZAR DATAGRIDVIEW
+                DataGridTickets.DataSource = null;
+                DataGridTickets.DataSource =
+                    new BindingSource
+                    {
+                        DataSource = tickets
+                    };
+
+                ConfigurarGrid();
+                ActualizarIndicadores(tickets);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"Ocurrió un error al buscar tickets:\n{ex.Message}",
+                    "Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
         }
 
+
+        /*    private void BtnBuscar_Click(object sender, EventArgs e)   ////  BUSCAR POR GLOBAL O USUARIO NORMAL 
+            {
+                string texto = TextBuscar.Text.Trim();
+                string prioridad = ComboPrioridad.Text;
+                int Oficina = cmbOficina.Equals.containt();
+                string status = ComboStatus.SelectedValue?.ToString() ?? "";
+                string org = _service.ObtenerUnidadOrganizativa();
+                int idorg = _service.ObtenerUnidadOrgId(org);
+                var query = _context.Ticket.AsQueryable();
+                bool esUsuarioGlobal = _service.EsUsuarioGlobal();
+                if (esUsuarioGlobal)
+                {
+                    query = query.Where(t => t.id_of != null && t.Cat_TicketStatusId >= 1); /// USUARIO GLOBAL VE TODOS LOS TICKETS PARA CERRARLOS SI SE EQUIVOCAN
+                }
+                else
+                {
+                 // query = query.Where(t => t.OficinasId == miOficinaId && t.id_of != null && t.Cat_TicketStatusId > 1);
+                    query = query.Where(t => t.OficinasId == idorg);
+                }
+                // query = query.Where(t => t.TicketFecha >= fechaLimite);
+                // query = query.Where(t => t.OficinasId == idorg);
+                if (!string.IsNullOrWhiteSpace(texto))
+                {
+                    query = query.Where(t =>
+                        t.TicketPersona.Contains(texto) ||
+                        t.TicketAsunto.Contains(texto) ||
+                        t.TicketId.ToString().Contains(texto) ||
+                  //      t.OficinasId.ToString().Contains(Oficina));
+                }
+                if (!string.IsNullOrWhiteSpace(prioridad) &&
+                    !prioridad.Equals("TODOS", StringComparison.OrdinalIgnoreCase))
+                {
+                    query = query.Where(t => t.TicketPrioridad == prioridad);
+                }
+                if (!string.IsNullOrWhiteSpace(status) && int.TryParse(status, out int statusId))
+                {
+                    query = query.Where(t => t.Cat_TicketStatusId == statusId);
+                }
+                var tickets = query
+                    .Select(t => new TicketGridModel
+                    {
+                        TicketId = t.TicketId,
+                        TicketPersona = t.TicketPersona,
+                        TicketAsunto = t.TicketAsunto,
+                        TicketPrioridad = t.TicketPrioridad,
+                        TicketFecha = t.TicketFecha,
+                        Cat_TicketStatusId = t.Cat_TicketStatusId,
+                        // PRIMER TABLA DE ESTADOS
+                        EstadoTicket = _context.Cat_TicketStatus
+                            .Where(o => o.Cat_TicketStatusId == t.Cat_TicketStatusId)
+                            .Select(o => o.Cat_TicketStatusStatus)
+                            .FirstOrDefault(),
+                        OficinasNombre = _context.Oficinas
+                            .Where(o => o.OficinasId == t.OficinasId)
+                            .Select(o => o.OficinasNombre)
+                            .FirstOrDefault(),
+
+                        NumeroOficio = _context.OficioRespuesta
+                            .Where(o => o.TicketId == t.TicketId && o.Borrado == 0)
+                            .Select(o => o.NumeroOficio)
+                            .FirstOrDefault(),
+                        /// TABLA DE ESTADOS SIN OFICIO 
+                        EstadoSinOficio = _context.Ticket_SinOficio
+                            .Where(s => s.TicketId == t.TicketId)
+                            .Select(s => s.Cat_TicketStatusStatus)
+                            .FirstOrDefault(),                    
+                        Asignado = _context.Usuarios
+                            .Where(u => u.UsuarioAnterior == t.TicketUUsuario)
+                            .Select(u => u.NombreCompleto)
+                            .FirstOrDefault()
+
+                    })
+                    .OrderByDescending(t => t.TicketFecha)
+                    .ToList();
+                DataGridTickets.DataSource = null;
+                DataGridTickets.DataSource = new BindingSource { DataSource = tickets };
+                ConfigurarGrid();
+            }
+        */
         //private void BtnGenerarOficio_Click(object sender, EventArgs e)
         //{
         //    try
@@ -860,8 +1150,9 @@ namespace OficiosTI
             DataGridTickets.Columns["TicketFecha"].HeaderText = "Fecha";
             DataGridTickets.Columns["NumeroOficio"].HeaderText = "Oficio";
             DataGridTickets.Columns["OficinasNombre"].HeaderText = "Oficina";
+            DataGridTickets.Columns["Asignado"].HeaderText = "Asignado";
             ResaltarOficios();
-        //  AgregarColumnaOficio();    
+            //  AgregarColumnaOficio();    
             var col0 = DataGridTickets.Columns[0];
             col0.ReadOnly = true;
             col0.SortMode = DataGridViewColumnSortMode.NotSortable;
@@ -876,7 +1167,7 @@ namespace OficiosTI
 
                 var oficio = row.Cells["NumeroOficio"].Value;
                 var estado = row.Cells["Cat_TicketStatusId"].Value;
-             //   var estnom = row.Cells["Estado"].Value;
+                //   var estnom = row.Cells["Estado"].Value;
 
                 if (oficio != null && !string.IsNullOrWhiteSpace(oficio.ToString()))
                 {
@@ -952,7 +1243,6 @@ namespace OficiosTI
             var ticket = _context.Ticket.Find(gridItem.TicketId);
             if (ticket == null)
                 return;
-
             var frm = new FrmOficioRespuesta(ticket, _context);
             frm.ShowDialog();
             CargarTickets();
@@ -984,7 +1274,6 @@ namespace OficiosTI
             int respondidos = tickets.Count(t =>
                 !string.IsNullOrEmpty(t.NumeroOficio));
             int pendientes = total - respondidos;  /// TICKETS PENDIENTES SON LOS QUE NO TIENEN OFICIO, INCLUYENDO LOS CERRADOS Y EN PROCESO. 
-
             LabelTotalTickets.Text = $"Tickets derivados: {total}";
             LabelRespondidos.Text = $"Respondidos: {respondidos}";
             LabelPendientes.Text = $"Pendientes: {pendientes}";
@@ -1032,64 +1321,64 @@ namespace OficiosTI
             formAsignar.ShowDialog();
         }
 
-        
-     /*   private void btnSuplente_Click(object sender, EventArgs e)
-        {
-           
-            if (cmbSuplente.SelectedValue == null)
-            {
-                MessageBox.Show("Por favor, seleccione un usuario de la lista.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
 
-            try
-            {
-                int miOficinaId = _service.ObtenerUnidadOrgId(_service.ObtenerUnidadOrganizativa());
+        /*   private void btnSuplente_Click(object sender, EventArgs e)
+           {
 
-                int idNuevoSuplente = Convert.ToInt32(cmbSuplente.SelectedValue);
+               if (cmbSuplente.SelectedValue == null)
+               {
+                   MessageBox.Show("Por favor, seleccione un usuario de la lista.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                   return;
+               }
 
-                var suplenteActual = _context.Usuarios
-                    .FirstOrDefault(x => x.IdOficina == miOficinaId &&
-                                         x.Activo == 1 &&
-                                         x.SuplenteJefe == 1);
+               try
+               {
+                   int miOficinaId = _service.ObtenerUnidadOrgId(_service.ObtenerUnidadOrganizativa());
 
-                if (suplenteActual != null)
-                {
-                    if (suplenteActual.UsuarioAnterior == idNuevoSuplente)
-                    {
-                        MessageBox.Show("Este usuario ya es el suplente actual.", "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                        return;
-                    }                                      
-                    suplenteActual.SuplenteJefe = 0;
-                }
+                   int idNuevoSuplente = Convert.ToInt32(cmbSuplente.SelectedValue);
 
-                var nuevoSuplente = _context.Usuarios
-                    .FirstOrDefault(x => x.IdOficina == miOficinaId &&
-                                         x.Activo == 1 &&
-                                         x.UsuarioAnterior == idNuevoSuplente);
+                   var suplenteActual = _context.Usuarios
+                       .FirstOrDefault(x => x.IdOficina == miOficinaId &&
+                                            x.Activo == 1 &&
+                                            x.SuplenteJefe == 1);
 
-                if (nuevoSuplente != null)
-                {
-                    nuevoSuplente.SuplenteJefe = 1;
+                   if (suplenteActual != null)
+                   {
+                       if (suplenteActual.UsuarioAnterior == idNuevoSuplente)
+                       {
+                           MessageBox.Show("Este usuario ya es el suplente actual.", "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                           return;
+                       }                                      
+                       suplenteActual.SuplenteJefe = 0;
+                   }
 
-                  
-                    _context.SaveChanges();
+                   var nuevoSuplente = _context.Usuarios
+                       .FirstOrDefault(x => x.IdOficina == miOficinaId &&
+                                            x.Activo == 1 &&
+                                            x.UsuarioAnterior == idNuevoSuplente);
 
-                    MessageBox.Show("El suplente ha sido asignado correctamente.", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                   if (nuevoSuplente != null)
+                   {
+                       nuevoSuplente.SuplenteJefe = 1;
 
-                    lblSuplenteAsignado.Text = $"Suplente: {nuevoSuplente.NombreCompleto}";
-                }
-                else
-                {
-                    MessageBox.Show("No se encontró el usuario seleccionado en la base de datos.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Ocurrió un error al asignar el suplente: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-        }
-     */
+
+                       _context.SaveChanges();
+
+                       MessageBox.Show("El suplente ha sido asignado correctamente.", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                       lblSuplenteAsignado.Text = $"Suplente: {nuevoSuplente.NombreCompleto}";
+                   }
+                   else
+                   {
+                       MessageBox.Show("No se encontró el usuario seleccionado en la base de datos.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                   }
+               }
+               catch (Exception ex)
+               {
+                   MessageBox.Show($"Ocurrió un error al asignar el suplente: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+               }
+           }
+        */
         private void btnSuplente_Click(object sender, EventArgs e)
         {
             if (cmbSuplente.SelectedValue == null)
@@ -1100,7 +1389,7 @@ namespace OficiosTI
             try
             {
                 int miOficinaId = _service.ObtenerUnidadOrgId(_service.ObtenerUnidadOrganizativa());
-                int idSeleccionado = Convert.ToInt32(cmbSuplente.SelectedValue);             
+                int idSeleccionado = Convert.ToInt32(cmbSuplente.SelectedValue);
                 var suplenteActual = _context.Usuarios
                     .FirstOrDefault(x => x.IdOficina == miOficinaId &&
                                          x.Activo == 1 &&
@@ -1120,7 +1409,7 @@ namespace OficiosTI
                         MessageBox.Show("No hay ningún suplente asignado actualmente.", "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     }
                     return;
-                }              
+                }
                 if (suplenteActual != null && suplenteActual.UsuarioAnterior == idSeleccionado)
                 {
                     MessageBox.Show("Este usuario ya es el suplente actual.", "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -1129,7 +1418,7 @@ namespace OficiosTI
                 if (suplenteActual != null)
                 {
                     suplenteActual.SuplenteJefe = 0;
-                }                
+                }
                 var nuevoSuplente = _context.Usuarios
                     .FirstOrDefault(x => x.IdOficina == miOficinaId &&
                                          x.Activo == 1 &&
@@ -1137,9 +1426,9 @@ namespace OficiosTI
                 if (nuevoSuplente != null)
                 {
                     nuevoSuplente.SuplenteJefe = 1;
-                  
+
                     _context.SaveChanges();
-                 
+
                     lblSuplenteAsignado.Text = $"Suplente: {Environment.NewLine} {nuevoSuplente.NombreCompleto}";
                     MessageBox.Show("El suplente ha sido asignado correctamente.", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
@@ -1155,10 +1444,10 @@ namespace OficiosTI
         }
 
 
-   /*     private void FrmTickets_Load(object sender, EventArgs e)
-        {
+        /*     private void FrmTickets_Load(object sender, EventArgs e)
+             {
 
-        }
-   */
+             }
+        */
     }
 }

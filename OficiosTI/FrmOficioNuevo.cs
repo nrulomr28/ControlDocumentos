@@ -61,6 +61,7 @@ namespace OficiosTI
                 CargarResp(_oficioActual);
             }
         }
+
         private void CargarFirma()
         {
             var firmantes = _context.Firmante
@@ -71,12 +72,12 @@ namespace OficiosTI
             cmbFirmas.ValueMember = "FirmanteId";
             cmbFirmas.SelectedIndex = -1;
         }
+
         private void CargarCopias()
         {
             var Copias = _context.Cat_Copias
                 .Where(x => x.Activo)
                 .ToList();
-
             cmbCopias.DataSource = null;
             cmbCopias.DisplayMember = "NombreCompleto";
             cmbCopias.ValueMember = "CcpId";
@@ -205,7 +206,7 @@ namespace OficiosTI
          */
 
         private void btnGuardarNu_Click(object sender, EventArgs e)
-        {
+        {   
             if (string.IsNullOrWhiteSpace(txtNof.Text))
             {
                 MessageBox.Show("Debe capturar el número de oficio.", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -245,9 +246,9 @@ namespace OficiosTI
         }
 
         private void GuardarOficio()
-        {
+        {         
             try
-            {
+            {   
                 bool esRegistroNuevo = (_oficioActual == null);
                 if (esRegistroNuevo)
                 {
@@ -283,10 +284,10 @@ namespace OficiosTI
             {
                 MessageBox.Show($"Ocurrió un error al guardar en la base de datos: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
-        }
+        }   
 
         private void btnWord_Click(object sender, EventArgs e)
-        {
+        {   
             if (string.IsNullOrWhiteSpace(txtAsunto.Text))
             {
                 MessageBox.Show("Debe capturar el Asunto del Oficio.", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -376,8 +377,9 @@ namespace OficiosTI
                 this.Cursor = Cursors.Default;
             }
         }
+
         private string ObtenerFundamentoLegal(string cargoFirmante)
-        {
+        {   
             string cargoNormalizado = cargoFirmante.Trim();
             var firma = _context.Firmante
                            .FirstOrDefault(q => q.Cargo == cargoNormalizado);

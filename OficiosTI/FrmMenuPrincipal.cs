@@ -39,10 +39,10 @@ namespace OficiosTI
 
         private void ActualizarIndicadores()
         {
-            int total =    _context.CapturaOficios.Count(resp => resp.Activo == 1);
-            int cerrados = _context.CapturaOficios.Count(resp => resp.Activo == 1 && resp.Estatus == "CERRADO");
-            int abiertos = _context.CapturaOficios.Count(resp => resp.Activo == 1 && resp.Estatus == "ABIERTO");
-            int proceso =  _context.CapturaOficios.Count(resp => resp.Activo == 1 && resp.Estatus == "EN PROCESO");
+            int total =    _context.CapturaOficios.Count(resp => resp.Borrado == 0);
+            int cerrados = _context.CapturaOficios.Count(resp => resp.Borrado == 0 && resp.Estatus == "CERRADO");
+            int abiertos = _context.CapturaOficios.Count(resp => resp.Borrado == 0 && resp.Estatus == "ABIERTO");
+            int proceso =  _context.CapturaOficios.Count(resp => resp.Borrado == 0 && resp.Estatus == "EN PROCESO");
             lblAbiertosTotal.Text = $"Total: {abiertos}";
             lblCerradosTotal.Text = $"Cerrados: {cerrados}";
             lblEnProcesoTotal.Text = $"Proceso: {proceso}";
@@ -71,7 +71,6 @@ namespace OficiosTI
                             row.DefaultCellStyle.BackColor = Color.WhiteSmoke;
                             row.Cells["NumOficio"].Style.ForeColor = Color.CornflowerBlue;
                             break;
-
                         case "CERRADO":
                             row.Cells["NumOficio"].Style.ForeColor = Color.CornflowerBlue;
                             row.Cells["Estado"].Style.ForeColor = Color.CornflowerBlue;
@@ -278,7 +277,7 @@ namespace OficiosTI
                                   on resp.Destinatario equals desti.DestinatarioId
                                   join ticket in _context.Ticket
                                   on resp.CapturaOficioId equals ticket.id_of into ticketGroup
-                                  where resp.Activo == 1
+                                  where resp.Borrado == 0
                                   orderby resp.CapturaOficioId descending
                                   select new
                                   {
@@ -510,7 +509,7 @@ namespace OficiosTI
                                   on resp.Destinatario equals desti.DestinatarioId
                                   join ticket in _context.Ticket
                                   on resp.CapturaOficioId equals ticket.id_of into ticketGroup
-                                  where resp.Activo == 1 &&
+                                  where resp.Borrado == 0 &&
                                         (string.IsNullOrEmpty(texto) ||
                                          resp.NumeroOficio.Contains(texto) ||
                                          resp.FolioInicio.Contains(texto) ||
@@ -583,7 +582,7 @@ namespace OficiosTI
         }
 
         private void btnCrearTicket_Click(object sender, EventArgs e)
-        {
+        {   
             using (FrmCrearTicket frmTicket = new FrmCrearTicket(_context, _usuarioActual))
             {
                 frmTicket.ShowDialog();

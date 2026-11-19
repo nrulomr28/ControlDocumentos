@@ -136,7 +136,7 @@ namespace OficiosTI
 
         // CARGAR DATOS DEL OFICIO POR ID  PARA EDICION 
         private void CargarDatosDelOficio(int id)
-        {
+        {   
             txtSeguimiento.Visible = true;
             lblhistorial.Visible = true;
             dataGridTickets.Visible = true;
@@ -875,6 +875,7 @@ namespace OficiosTI
             DateDocumento.MinDate = new DateTime(añoActual, 1, 1);
             DateDocumento.MaxDate = DateTime.Today;
         }
+
         private void CmbTipo_SelectedIndexChanged(object sender, EventArgs e)    ///  CUANDO EL OFICIO SEA ENVIADO SE DESHABILITA EL COMBO PARA TICKET
         {
             CmbTicket.Enabled = (CmbTipo.Text != "ENVIADO");
@@ -1032,7 +1033,7 @@ namespace OficiosTI
                   UbicacionFisica = TextUbicacion.Text.Trim(),
                   Estatus = "ABIERTO",
                   FechaCap = DateTime.Now,
-                  Activo = 1
+                  Borrado = 0
               };
 
               try
@@ -1153,7 +1154,7 @@ namespace OficiosTI
             }
             /// Validacion de oficios 
             if (CmbTipo.Text.Trim().ToUpper() == "RECIBIDO")
-            {
+            {   
                 string numOficio = TxtNumOficio.Text.Trim().ToUpper();               
                 if (string.IsNullOrWhiteSpace(numOficio) || numOficio.Contains("[") || numOficio.Contains("]") || numOficio.Contains("*") 
                                                          || numOficio.Contains("Ñ") || numOficio.Contains("´") || numOficio.Any(char.IsWhiteSpace))
@@ -1161,22 +1162,19 @@ namespace OficiosTI
                     MessageBox.Show("El Oficio está vacío o contiene caracteres inválidos.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
-
                 string[] partes = numOficio.Split('/');
                 if (partes.Length < 3)
                 {
                     MessageBox.Show("El formato es demasiado corto. Mínimo: DEPENDENCIA/OFICIO/AÑO.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
-
                 string dependencia = partes[0];
                 string[] dependenciasValidas = { "SSP", "SEGOB", "SEFIPLAN", "SESCESP", "SO", "SRIA" };
                 if (!dependenciasValidas.Contains(dependencia))
                 {
                     MessageBox.Show($"La Dependencia '{dependencia}' no es válida.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return;
-                }
-                
+                }                
                 // VALIDACIÓN SSP
                 // ------------------*****
                 if (dependencia == "SSP")
@@ -1323,7 +1321,6 @@ namespace OficiosTI
                     TextFolioIni.Focus();
                     return; 
                 }
-
                 folioFinNullable = FolioFin; 
             }
             if (string.IsNullOrWhiteSpace(TextUbicacion.Text))
@@ -1345,7 +1342,7 @@ namespace OficiosTI
                     // actualizar el oficio 
                     var oficioEditar = _context.CapturaOficios.Find(_idOficioActual.Value);
                     if (oficioEditar != null)
-                    {
+                    {   
                         oficioEditar.TipoCaptura = CmbTipo.Text.ToUpper();
                         if (CmbTipo.Text == "ENVIADO")
                         {
@@ -1418,7 +1415,7 @@ namespace OficiosTI
                         UbicacionFisica = TextUbicacion.Text.Trim().ToUpper(),
                         Estatus = "ABIERTO",
                         FechaCaptura = DateTime.Now,
-                        Activo = 1
+                        Borrado = 0
                     };
                     _context.CapturaOficios.Add(nuevoOficio);
                     _context.SaveChanges();
@@ -1476,7 +1473,8 @@ namespace OficiosTI
                     {
                         frmCrearTicket.IdOficioVinculado = idOficioGuardado;
                         frmCrearTicket.AsuntoPredefinido = TextAsunto.Text.Trim();
-                        frmCrearTicket.Instruccion = TextPeticion.Text.Trim();
+                        frmCrearTicket.Instruccion = TextPeticion.Text.Trim();                      
+                        // frmCrearTicket.RemitentePredefinido = CmbRemitente.Text.Trim();
                         frmCrearTicket.ShowDialog();
                     }
                 }

@@ -25,7 +25,7 @@ namespace OficiosTI
         private UsuarioContexto _usuarioActual;
         public int IdOficioVinculado { get; set; }
         public string AsuntoPredefinido { get; set; }
-    //  public int RemitentePredefinido { get; set; }
+   //   public int RemitentePredefinido { get; set; }
         public string Instruccion { get; set; }
         public FrmCrearTicket(OficiosContext context, UsuarioContexto usuarioActual, OficioRespuesta OficioResp = null)
         {
@@ -47,9 +47,9 @@ namespace OficiosTI
             if (!string.IsNullOrEmpty(AsuntoPredefinido))
             {
                 txtAsunto.Text = AsuntoPredefinido;
-            }
-            txtNombre.Text = nombreRemitente;
-
+            }          
+                txtNombre.Text = nombreRemitente;
+             
             if (!string.IsNullOrEmpty(Instruccion))
             {
                 textInstruccion.Text = Instruccion;
@@ -64,7 +64,7 @@ namespace OficiosTI
             }.ToList();
             cmbPrioridad.DataSource = listaPrioridad;
             cmbPrioridad.DisplayMember = "Nombre";
-            cmbPrioridad.ValueMember = "Id";
+            cmbPrioridad.ValueMember   = "Id";
             cmbPrioridad.SelectedIndex = -1;
             cmbPrioridad.DropDownStyle = ComboBoxStyle.DropDown;
             cmbPrioridad.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
@@ -73,7 +73,7 @@ namespace OficiosTI
         }
 
         private void btnCrearTicket_Click(object sender, EventArgs e)
-        {
+        {              
             if (string.IsNullOrWhiteSpace(txtNombre.Text))
             {
                 MessageBox.Show("Falta el nombre de quien genera el ticket", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);

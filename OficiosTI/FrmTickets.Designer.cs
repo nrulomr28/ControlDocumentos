@@ -48,6 +48,10 @@
             lbUser = new Label();
             LabelTitulo = new Label();
             PanelFiltros = new Panel();
+            cmbOficina = new ComboBox();
+            lbOficina = new Label();
+            lbUsuario = new Label();
+            CmbUsuario = new ComboBox();
             lblSuplenteAsignado = new Label();
             btnSuplente = new Button();
             cmbSuplente = new ComboBox();
@@ -136,6 +140,10 @@
             // PanelFiltros
             // 
             PanelFiltros.BackColor = Color.FromArgb(244, 246, 249);
+            PanelFiltros.Controls.Add(cmbOficina);
+            PanelFiltros.Controls.Add(lbOficina);
+            PanelFiltros.Controls.Add(lbUsuario);
+            PanelFiltros.Controls.Add(CmbUsuario);
             PanelFiltros.Controls.Add(lblSuplenteAsignado);
             PanelFiltros.Controls.Add(btnSuplente);
             PanelFiltros.Controls.Add(cmbSuplente);
@@ -151,14 +159,50 @@
             PanelFiltros.Dock = DockStyle.Left;
             PanelFiltros.Location = new Point(0, 90);
             PanelFiltros.Name = "PanelFiltros";
-            PanelFiltros.Size = new Size(220, 642);
+            PanelFiltros.Size = new Size(220, 707);
             PanelFiltros.TabIndex = 1;
+            // 
+            // cmbOficina
+            // 
+            cmbOficina.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbOficina.FormattingEnabled = true;
+            cmbOficina.Location = new Point(16, 211);
+            cmbOficina.Name = "cmbOficina";
+            cmbOficina.Size = new Size(198, 23);
+            cmbOficina.TabIndex = 10;
+            // 
+            // lbOficina
+            // 
+            lbOficina.AutoSize = true;
+            lbOficina.Location = new Point(16, 190);
+            lbOficina.Name = "lbOficina";
+            lbOficina.Size = new Size(45, 15);
+            lbOficina.TabIndex = 9;
+            lbOficina.Text = "Oficina";
+            // 
+            // lbUsuario
+            // 
+            lbUsuario.AutoSize = true;
+            lbUsuario.Location = new Point(16, 249);
+            lbUsuario.Name = "lbUsuario";
+            lbUsuario.Size = new Size(47, 15);
+            lbUsuario.TabIndex = 8;
+            lbUsuario.Text = "Usuario";
+            // 
+            // CmbUsuario
+            // 
+            CmbUsuario.DropDownStyle = ComboBoxStyle.DropDownList;
+            CmbUsuario.FormattingEnabled = true;
+            CmbUsuario.Location = new Point(15, 267);
+            CmbUsuario.Name = "CmbUsuario";
+            CmbUsuario.Size = new Size(201, 23);
+            CmbUsuario.TabIndex = 7;
             // 
             // lblSuplenteAsignado
             // 
             lblSuplenteAsignado.AutoSize = true;
             lblSuplenteAsignado.Font = new Font("Gotham", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            lblSuplenteAsignado.Location = new Point(8, 427);
+            lblSuplenteAsignado.Location = new Point(8, 527);
             lblSuplenteAsignado.Name = "lblSuplenteAsignado";
             lblSuplenteAsignado.Size = new Size(126, 15);
             lblSuplenteAsignado.TabIndex = 3;
@@ -167,7 +211,7 @@
             // 
             // btnSuplente
             // 
-            btnSuplente.Location = new Point(8, 381);
+            btnSuplente.Location = new Point(8, 481);
             btnSuplente.Name = "btnSuplente";
             btnSuplente.Size = new Size(206, 23);
             btnSuplente.TabIndex = 3;
@@ -178,7 +222,7 @@
             // cmbSuplente
             // 
             cmbSuplente.FormattingEnabled = true;
-            cmbSuplente.Location = new Point(8, 352);
+            cmbSuplente.Location = new Point(8, 452);
             cmbSuplente.Name = "cmbSuplente";
             cmbSuplente.Size = new Size(206, 23);
             cmbSuplente.TabIndex = 3;
@@ -186,7 +230,7 @@
             // lblSuplente
             // 
             lblSuplente.AutoSize = true;
-            lblSuplente.Location = new Point(19, 334);
+            lblSuplente.Location = new Point(19, 434);
             lblSuplente.Name = "lblSuplente";
             lblSuplente.Size = new Size(96, 15);
             lblSuplente.TabIndex = 3;
@@ -244,7 +288,7 @@
             // 
             // BtnBuscar
             // 
-            BtnBuscar.Location = new Point(15, 210);
+            BtnBuscar.Location = new Point(15, 310);
             BtnBuscar.Name = "BtnBuscar";
             BtnBuscar.Size = new Size(180, 35);
             BtnBuscar.TabIndex = 6;
@@ -253,7 +297,7 @@
             // 
             // BtnLimpiar
             // 
-            BtnLimpiar.Location = new Point(15, 255);
+            BtnLimpiar.Location = new Point(15, 355);
             BtnLimpiar.Name = "BtnLimpiar";
             BtnLimpiar.Size = new Size(180, 35);
             BtnLimpiar.TabIndex = 5;
@@ -289,7 +333,7 @@
             DataGridTickets.Name = "DataGridTickets";
             DataGridTickets.ReadOnly = true;
             DataGridTickets.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            DataGridTickets.Size = new Size(1265, 642);
+            DataGridTickets.Size = new Size(1265, 707);
             DataGridTickets.TabIndex = 0;
             DataGridTickets.CellClick += DataGridTickets_CellClick;
             DataGridTickets.CellDoubleClick += DataGridTickets_CellDoubleClick;
@@ -305,7 +349,7 @@
             PanelAcciones.Controls.Add(BtnAdjuntos);
             PanelAcciones.Controls.Add(BtnGenerarOficio);
             PanelAcciones.Dock = DockStyle.Bottom;
-            PanelAcciones.Location = new Point(0, 732);
+            PanelAcciones.Location = new Point(0, 797);
             PanelAcciones.Name = "PanelAcciones";
             PanelAcciones.Size = new Size(1485, 50);
             PanelAcciones.TabIndex = 2;
@@ -413,7 +457,7 @@
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             AutoSize = true;
-            ClientSize = new Size(1485, 782);
+            ClientSize = new Size(1485, 847);
             Controls.Add(DataGridTickets);
             Controls.Add(PanelFiltros);
             Controls.Add(PanelAcciones);
@@ -422,7 +466,6 @@
             Name = "FrmTickets";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Tickets TI";
-       //     Load += FrmTickets_Load;
             PanelHeader.ResumeLayout(false);
             PanelHeader.PerformLayout();
             PanelFiltros.ResumeLayout(false);
@@ -444,5 +487,9 @@
         private ComboBox cmbSuplente;
         private Label lblSuplente;
         private Label lblSuplenteAsignado;
+        private ComboBox cmbOficina;
+        private Label lbOficina;
+        private Label lbUsuario;
+        private ComboBox CmbUsuario;
     }
 }

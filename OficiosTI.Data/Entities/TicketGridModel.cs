@@ -30,6 +30,7 @@ namespace OficiosTI.Data.Entities
         public string EstadoSinOficio { get; set; }  //// ESTADO DE LA TABLA DONDE SOLO HAY TICKETS SIN OFICIOS 
         public string NumeroOficio { get; set; }
         public string OficinasNombre { get; set; }
+        public string Asignado { get; set; }
 
     }
 }

@@ -22,19 +22,46 @@ namespace OficiosTI
         public FrmTicketDetalle(Ticket ticket, OficiosContext context)
         {
             InitializeComponent();
-            _ticket =   ticket;
-            _context =  context;
-            _service =  new OficioRespuestaService(_context);
+            _ticket = ticket;
+            _context = context;
+            _service = new OficioRespuestaService(_context);
             this.Font = new Font("Gotham", 10F, FontStyle.Regular, GraphicsUnit.Point);
             this.Load += FrmTicketDetalle_Load;
         }
         private void FrmTicketDetalle_Load(object sender, EventArgs e)
         {
+            string usuarioDominioLogueado = _service.ObtenerDominioYUsuario();
             CargarDatosTicket();
             CargarHilo();
             CargarComboAnalista();
             CargarTicketsR();
             CargarAsignarOficinas();
+            /// MOSTRAR EL COMBO DE SUPLENTE SOLO AL JEFE O AL SUPLENTE 
+            var usuarioActual = _context.Usuarios
+                               .Where(y => y.UsuarioDominio == usuarioDominioLogueado)
+                               .Select(y => new
+                               {
+                                   y.Jefe,
+                                   y.SuplenteJefe
+                               })
+                               .FirstOrDefault();
+            bool esJefe = false;
+            if (usuarioActual != null)
+            {   //  JEFE SI:  titular (1)  o suplente
+                if (esJefe = (usuarioActual.Jefe == 1) || (usuarioActual.SuplenteJefe == 1))
+                {
+                    // btnAsignarTicket.Visible = true;
+                    CmbAsignarOficina.Visible = true;
+                    lblAsignarOficina.Visible = true;
+                }
+                else
+                {
+                    // btnAsignarTicket.Visible = false;
+                    CmbAsignarOficina.Visible = false;
+                    lblAsignarOficina.Visible = false;
+                }
+            }
+
         }
         private void CargarDatosTicket()      /// MOSTRAR LOS DATOS DEL TICKET EN PANTALLA 
         {
@@ -48,13 +75,13 @@ namespace OficiosTI
                                NombreOficina = o != null ? o.OficinasNombre : "Sin Oficina",
 
                            }).FirstOrDefault();
-            lblTicketId.Text = $"Ticket #{_ticket.TicketId}";
+            lblTicketId.Text = $"Ticket # {_ticket.TicketId}";
             txtPersona.Text = _ticket.TicketPersona;
             txtAsunto.Text = _ticket.TicketMensaje;
             txtMensaje.Text = _ticket.TicketAsunto;
             txtExtension.Text = _ticket.TicketExt?.ToString() ?? "";
             txtPrioridad.Text = _ticket.TicketPrioridad;
-            lblOficina.Text = $"Oficina -{Oficina.NombreOficina}";
+            lblOficina.Text = $"Oficina - {Oficina.NombreOficina}";
         }
 
         /* private void CargarComboAnalista()    /// COMBO PARA ANALISTAS POR OFICINA 
@@ -492,7 +519,6 @@ namespace OficiosTI
                 MessageBox.Show("No se encontró un jefe registrado para la oficina seleccionada.", "Atención", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
-
             var hilo = new HiloTicket
             {
                 TicketId = _ticket.TicketId,
@@ -501,7 +527,6 @@ namespace OficiosTI
                 HiloTicketMensaje = $"REASIGNADO - {txtRespuesta.Text.Trim().ToUpper()}",
                 UsuarioId = jefeOficina.UsuarioAnterior   /// usuario anterior 
             };
-
             try
             {
                 _context.HiloTicket.Add(hilo);
@@ -526,7 +551,7 @@ namespace OficiosTI
         ///
         /// BOTON PARA GUARDAR RESPUESTA 
         ///---------------------------------------------------
-        
+
         private void BtnGuardarRespuesta_Click(object sender, EventArgs e)    /// SE UTILIZA SOLO UN PROCESO PARA GENERAR LA RESPUESTA DE TICKET CON O SIN OFICIO 
         {
             bool cerrarYsinOficio = chkCerrarTicket.Checked;
@@ -608,6 +633,193 @@ namespace OficiosTI
             }
         }
 
+        private void btnProcesarTicket_Click(object sender, EventArgs e)
+        {
+            if (_ticket == null)
+            {
+                MessageBox.Show("No hay un ticket seleccionado.",
+                    "Atención", MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
+            if (_ticket.Cat_TicketStatusId == 3)
+            {
+                MessageBox.Show(
+                    "Este ticket ya se encuentra cerrado. No se pueden realizar operaciones.",
+                    "Atención", MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
+            if (string.IsNullOrWhiteSpace(txtRespuesta.Text))
+            {
+                MessageBox.Show("Por favor, escriba una respuesta o indicación.",
+                    "Atención", MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                txtRespuesta.Focus();
+                return;
+            }
+            int idAnalista;
+            int idOficina;
+            int? analistaSeleccionado =
+                cmbAnalistas.SelectedIndex >= 0 &&
+                cmbAnalistas.SelectedValue != null &&
+                int.TryParse(cmbAnalistas.SelectedValue.ToString(), out idAnalista)
+                    ? idAnalista
+                    : (int?)null;
+            int? oficinaSeleccionada =
+                CmbAsignarOficina.SelectedIndex >= 0 &&
+                CmbAsignarOficina.SelectedValue != null &&
+                int.TryParse(CmbAsignarOficina.SelectedValue.ToString(), out idOficina)
+                    ? idOficina
+                    : (int?)null;
+            // VALIDAR QUE NO SE SELECCIONEN AMBOS
+            if (analistaSeleccionado.HasValue &&
+                oficinaSeleccionada.HasValue)
+            {
+                MessageBox.Show(
+                    "Seleccione solamente un Analista o una Oficina.",
+                    "Atención", MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                cmbAnalistas.SelectedIndex = -1;
+                CmbAsignarOficina.SelectedIndex = -1;
+                return;
+            }
+            // ASIGNAR O REASIGNAR
+            if (analistaSeleccionado.HasValue ||
+                oficinaSeleccionada.HasValue)
+            {
+                if (chkCerrarTicket.Checked)
+                {
+                    MessageBox.Show(
+                        "No puede cerrar y reasignar el ticket al mismo tiempo.",
+                        "Atención", MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                    return;
+                }
+
+                AsignarTicket(
+                    analistaSeleccionado,
+                    oficinaSeleccionada);
+                return;
+            }
+            // RESPONDER O CERRAR SIN OFICIO
+            bool cerrarTicket = chkCerrarTicket.Checked;
+            ProcesarRespuesta(
+                cerrarTicket: cerrarTicket,
+                esSinOficio: cerrarTicket);
+        }
+
+        private void AsignarTicket(int? idAnalista, int? idOficina)
+        {
+            int usuarioDestinoId;
+            string nombreUsuarioDestino;
+            string mensajeHilo;
+            if (idOficina.HasValue)
+            {
+                var jefeOficina = (
+                    from u in _context.Usuarios
+                    where u.Jefe == 1 &&
+                          u.IdOficina == idOficina.Value
+                    join o in _context.Oficinas
+                        on u.IdOficina equals o.OficinasId
+                        into oficinaAgrupada
+                    from o in oficinaAgrupada.DefaultIfEmpty()
+                    select new
+                    {
+                        u.UsuarioAnterior,
+                        u.NombreCompleto,
+                        NombreOficina = o != null
+                            ? o.OficinasNombre
+                            : "Sin Oficina"
+                    }).FirstOrDefault();
+                if (jefeOficina == null)
+                {
+                    MessageBox.Show(
+                        "No se encontró un jefe registrado para la oficina seleccionada.",
+                        "Atención", MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                    return;
+                }
+                usuarioDestinoId = jefeOficina.UsuarioAnterior;
+                mensajeHilo =
+                    $"REASIGNADO - {txtRespuesta.Text.Trim().ToUpper()}";
+                nombreUsuarioDestino =
+                    $"a la oficina de - {jefeOficina.NombreOficina}";
+            }
+            else if (idAnalista.HasValue)
+            {
+                var usuario = _context.Usuarios
+                    .FirstOrDefault(u =>
+                        u.UsuarioAnterior == idAnalista.Value);
+
+                if (usuario == null)
+                {
+                    MessageBox.Show(
+                        "No se encontró el analista seleccionado.",
+                        "Atención", MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                    return;
+                }
+
+                usuarioDestinoId = usuario.UsuarioAnterior;
+
+                mensajeHilo =
+                    txtRespuesta.Text.Trim().ToUpper();
+
+                nombreUsuarioDestino =
+                    $"al usuario - {usuario.NombreCompleto}";
+            }
+            else
+            {
+                return;
+            }
+            this.Enabled = false;
+            try
+            {
+                var hilo = new HiloTicket
+                {
+                    TicketId = _ticket.TicketId,
+                    HiloTicketFecha = DateTime.Now,
+                    HiloTicketAccion = "ASIGNADO",
+                    HiloTicketMensaje = mensajeHilo,
+                    UsuarioId = usuarioDestinoId
+                };
+                _context.HiloTicket.Add(hilo);
+                _ticket.TicketUUsuario = usuarioDestinoId;
+                _ticket.Cat_TicketStatusId = 2;
+                if (idOficina.HasValue)
+                {
+                    _ticket.OficinasId = idOficina.Value;
+                }
+                _context.Ticket.Update(_ticket);
+                _context.SaveChanges();
+
+                txtRespuesta.Clear();
+                cmbAnalistas.SelectedIndex = -1;
+                CmbAsignarOficina.SelectedIndex = -1;
+                chkCerrarTicket.Checked = false;
+
+                CargarHilo();
+
+                MessageBox.Show(
+                    $"Ticket asignado correctamente {nombreUsuarioDestino}",
+                    "Proceso Completado",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"Ocurrió un error al asignar el ticket: {ex.Message}",
+                    "Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+            finally
+            {
+                this.Enabled = true;
+            }
+        }
         ///--------------------------------------------------
         ///  BOTON PARA ASIGNAR TICKET A ANALISTA O A OFICINA       
         ///--------------------------------------------------
@@ -646,7 +858,7 @@ namespace OficiosTI
                 MessageBox.Show("Por favor, agregue una indicación.", "Atención", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
-            int    usuarioDestinoId;
+            int usuarioDestinoId;
             string NombreusuarioDestino;
             string mensajeHilo;
             if (idOficina != null)
@@ -672,7 +884,7 @@ namespace OficiosTI
                 usuarioDestinoId = jefeOficina.UsuarioAnterior;
                 mensajeHilo = $"REASIGNADO - {txtRespuesta.Text.Trim().ToUpper()}";
                 _ticket.OficinasId = idOficina.Value;
-             // NombreusuarioDestino = $"a la oficina de - {jefeOficina.NombreOficina} - {jefeOficina.NombreCompleto}";
+                // NombreusuarioDestino = $"a la oficina de - {jefeOficina.NombreOficina} - {jefeOficina.NombreCompleto}";
                 NombreusuarioDestino = $"a la oficina de - {jefeOficina.NombreOficina}";
             }
             else
@@ -703,7 +915,7 @@ namespace OficiosTI
                 CmbAsignarOficina.SelectedIndex = -1;
                 CargarHilo();
                 MessageBox.Show($"Ticket asignado correctamente {NombreusuarioDestino}", "Proceso Completado", MessageBoxButtons.OK, MessageBoxIcon.Information);
-    //          MessageBox.Show($"Ticket asignado correctamente.{jefeOficina.NombreCompleto}", "Proceso Completado", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                //          MessageBox.Show($"Ticket asignado correctamente.{jefeOficina.NombreCompleto}", "Proceso Completado", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {

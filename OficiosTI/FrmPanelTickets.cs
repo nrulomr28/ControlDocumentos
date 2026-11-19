@@ -46,16 +46,16 @@ namespace OficiosTI
                 case 0:
                     CargarPorAnalista();
                     permitirAcciones = false;
+                break;
+         /*     case 1:
+                    CargarCerradosSinOficio();
                     break;
-                 /*     case 1:
-                            CargarCerradosSinOficio();
-                            break;
-                        case 2:
-                            CargarPendientes();
-                            break;
-                        case 3:
-                            CargarTodos();
-                            break;
+                case 2:
+                    CargarPendientes();
+                    break;
+                case 3:
+                    CargarTodos();
+                    break;
                 */
             }
             btnAdjuntos.Enabled = permitirAcciones;

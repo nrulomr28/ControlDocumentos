@@ -52,8 +52,7 @@ namespace OficiosTI
             else
             {
                 AsignarF.Enabled = true;
-                txtNumOf.ReadOnly = false;
-               
+                txtNumOf.ReadOnly = false;               
                 txtNumOf.Clear();
             }
         }
@@ -61,9 +60,7 @@ namespace OficiosTI
         private void CargarOficinas()
         {
             bool esUsuarioGlobal = _service.EsUsuarioGlobal();
-
             var query = _context.Oficinas.AsQueryable();
-
             if (esUsuarioGlobal)
             {
                 query = query.Where(x => x.OficinasId <= 5);
@@ -71,11 +68,9 @@ namespace OficiosTI
             else
             {
                 var organizacion = _service.ObtenerUnidadOrganizativa();
-
                 query = query.Where(x =>
                     x.UnidadOrganizativa == organizacion);
             }
-
             var listaOficinas = query
                 .Select(x => new
                 {
@@ -87,7 +82,6 @@ namespace OficiosTI
             cmbOficinas.ValueMember = "OficinasId";
             cmbOficinas.DataSource = listaOficinas;
             cmbOficinas.SelectedIndex = -1;
-
             if (_ticket != null)
             {
 
@@ -97,7 +91,6 @@ namespace OficiosTI
             {
                 cmbOficinas.SelectedValue = listaOficinas.First().OficinasId;
             }
-
             // Opcional: permitir cambiar oficina solo a usuarios globales
             // cmbOficinas.Enabled = esUsuarioGlobal;
         }
@@ -374,7 +367,6 @@ namespace OficiosTI
                 txtNumOf.ReadOnly = false;
                 btnEliminarOficio.Enabled = false;
                 AsignarF.Enabled = true;
-
                 MessageBox.Show(
                     "El número de oficio fue eliminado correctamente.\n\n" +
                     "Ahora puede asignar un nuevo número al ticket.",
@@ -409,7 +401,7 @@ namespace OficiosTI
     }
 }
 
-        /*
+/*
         private void AsignarF_Click(object sender, EventArgs e)
         {
             if (cmbOficinas.SelectedIndex == -1)
@@ -489,9 +481,9 @@ namespace OficiosTI
                                 return;
                             }
                         }
-        */
+*/
 
-        /*    var oficioExistente = _context.NumOficio
+/*    var oficioExistente = _context.NumOficio
                 .FirstOrDefault(x => x.NumeroConsecutivo == conse && x.Anio == anioActual);           
 
             //// VALIDACION PARA ACTUALIZAR O REGISTRARLO 
@@ -600,10 +592,11 @@ namespace OficiosTI
 
 
            }
-       }*/
+       }
+*/
 
-/*       public FrmOficioTicket(Ticket ticket, OficiosContext context)
-       {
+/*public FrmOficioTicket(Ticket ticket, OficiosContext context)
+  {
            InitializeComponent();
            _context = context;
            _ticket = ticket;

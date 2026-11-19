@@ -38,6 +38,7 @@
             lblOficina = new Label();
             lblTicketId = new Label();
             PanelDatos = new Panel();
+            btnProcesarTicket = new Button();
             btnAsignarTicketOf = new Button();
             CmbAsignarOficina = new ComboBox();
             lblAsignarOficina = new Label();
@@ -108,6 +109,7 @@
             // PanelDatos
             // 
             PanelDatos.BackColor = Color.WhiteSmoke;
+            PanelDatos.Controls.Add(btnProcesarTicket);
             PanelDatos.Controls.Add(btnAsignarTicketOf);
             PanelDatos.Controls.Add(CmbAsignarOficina);
             PanelDatos.Controls.Add(lblAsignarOficina);
@@ -135,6 +137,16 @@
             PanelDatos.Name = "PanelDatos";
             PanelDatos.Size = new Size(812, 371);
             PanelDatos.TabIndex = 1;
+            // 
+            // btnProcesarTicket
+            // 
+            btnProcesarTicket.Location = new Point(208, 316);
+            btnProcesarTicket.Name = "btnProcesarTicket";
+            btnProcesarTicket.Size = new Size(150, 46);
+            btnProcesarTicket.TabIndex = 19;
+            btnProcesarTicket.Text = "Asignar/Responder Ticket";
+            btnProcesarTicket.UseVisualStyleBackColor = true;
+            btnProcesarTicket.Click += btnProcesarTicket_Click;
             // 
             // btnAsignarTicketOf
             // 
@@ -167,7 +179,7 @@
             // btnGuardaryCerrar
             // 
             btnGuardaryCerrar.BackColor = SystemColors.Window;
-            btnGuardaryCerrar.Location = new Point(538, 317);
+            btnGuardaryCerrar.Location = new Point(363, 316);
             btnGuardaryCerrar.Name = "btnGuardaryCerrar";
             btnGuardaryCerrar.Size = new Size(150, 46);
             btnGuardaryCerrar.TabIndex = 15;
@@ -208,9 +220,9 @@
             // BtnGuardarRespuesta
             // 
             BtnGuardarRespuesta.BackColor = SystemColors.Window;
-            BtnGuardarRespuesta.Location = new Point(377, 317);
+            BtnGuardarRespuesta.Location = new Point(647, 316);
             BtnGuardarRespuesta.Name = "BtnGuardarRespuesta";
-            BtnGuardarRespuesta.Size = new Size(150, 48);
+            BtnGuardarRespuesta.Size = new Size(126, 48);
             BtnGuardarRespuesta.TabIndex = 0;
             BtnGuardarRespuesta.Text = "Guardar Respuesta";
             BtnGuardarRespuesta.UseVisualStyleBackColor = false;
@@ -228,11 +240,11 @@
             // btnAsignarTicket
             // 
             btnAsignarTicket.BackColor = SystemColors.Window;
-            btnAsignarTicket.Location = new Point(177, 317);
+            btnAsignarTicket.Location = new Point(519, 315);
             btnAsignarTicket.Name = "btnAsignarTicket";
-            btnAsignarTicket.Size = new Size(189, 48);
+            btnAsignarTicket.Size = new Size(124, 48);
             btnAsignarTicket.TabIndex = 13;
-            btnAsignarTicket.Text = "Asignar / Responder Ticket";
+            btnAsignarTicket.Text = "Asignar  Ticket";
             btnAsignarTicket.UseVisualStyleBackColor = false;
             btnAsignarTicket.Click += btnAsignarTicket_Click;
             // 
@@ -426,5 +438,6 @@
         private Label lblAsignarOficina;
         private Button btnAsignarTicketOf;
         private Label lblOficina;
+        private Button btnProcesarTicket;
     }
 }
