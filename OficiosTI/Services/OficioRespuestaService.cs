@@ -75,7 +75,7 @@ namespace OficiosTI.Services
         }
 
         public string ObtenerSegmentoDeRed()
-        {
+        {   
             foreach (NetworkInterface adaptador in NetworkInterface.GetAllNetworkInterfaces())
             {
                  if (adaptador.OperationalStatus == OperationalStatus.Up &&
@@ -111,7 +111,7 @@ namespace OficiosTI.Services
         }
 
         public string ObtenerUnidadOrganizativa()
-        {
+        {   
             string nombreOU = "Sin UO";
             try
             {
@@ -148,7 +148,7 @@ namespace OficiosTI.Services
             return oficina?.OficinasId ?? 0;
         }
 
-     /* public bool EsUsuarioGlobal()
+       /* public bool EsUsuarioGlobal()
         {
           string org = ObtenerUnidadOrganizativa();
           var globales = new List<string> { "JEFATURA" };
@@ -331,12 +331,11 @@ namespace OficiosTI.Services
         }
 
         /// ASIGNAR NUMERO DE OFICIO EN LA TABLA DE NUMOFICIO
-
      
         public OficioRespuesta? ObtenerOficioPorTicket(int ticketId)
         {
             return _context.OficioRespuesta
-                .Where(x => x.TicketId == ticketId)
+                .Where(x => x.TicketId == ticketId && x.Borrado==0)
                 .OrderByDescending(x => x.FechaCaptura)
                 .FirstOrDefault();
         }
@@ -372,12 +371,10 @@ namespace OficiosTI.Services
         public OficioRespuesta ConvertirTicketEnBorrador(Ticket ticket)
         {
             var firmante = new Firmante();
-
             var hilo = _context.HiloTicket
                 .Where(x => x.TicketId == ticket.TicketId)
                 .OrderByDescending(x => x.HiloTicketFecha)
                 .FirstOrDefault();
-
             var registroOficio1 = _context.Oficio1
                 .Where(y => y.OficioId == ticket.id_of)
                 .FirstOrDefault();
@@ -398,7 +395,7 @@ namespace OficiosTI.Services
         }
       
         
-        /*public OficioRespuesta ConvertirTicketEnBorrador(Ticket ticket)
+      /*public OficioRespuesta ConvertirTicketEnBorrador(Ticket ticket)
         {
             var firmante = new Firmante();
             var hiloUltimo = _context.HiloTicket
@@ -530,7 +527,7 @@ namespace OficiosTI.Services
         */
    
         public void RegistrarHiloOficio(int ticketId, string numeroOficio, string accion = "CERRADO")
-        {
+        {   
             string usuariodominio = ObtenerDominioYUsuario();
             int idusuario = _context.Usuarios
                                             .Where(y => y.UsuarioDominio == usuariodominio)
@@ -542,7 +539,7 @@ namespace OficiosTI.Services
                 HiloTicketFecha = DateTime.Now,
                 HiloTicketAccion = accion,
                 HiloTicketMensaje = numeroOficio,
-                UsuarioId = idusuario    /// se obtiene el usuario con idanterior 
+                UsuarioId = idusuario             /// se obtiene el usuario con IdAnterior 
             };
             _context.HiloTicket.Add(hilo);
             _context.SaveChanges();

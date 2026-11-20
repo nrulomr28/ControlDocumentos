@@ -150,7 +150,7 @@
             // 
             // btnAsignarTicketOf
             // 
-            btnAsignarTicketOf.Location = new Point(707, 119);
+            btnAsignarTicketOf.Location = new Point(704, 119);
             btnAsignarTicketOf.Name = "btnAsignarTicketOf";
             btnAsignarTicketOf.Size = new Size(96, 23);
             btnAsignarTicketOf.TabIndex = 18;
@@ -179,7 +179,7 @@
             // btnGuardaryCerrar
             // 
             btnGuardaryCerrar.BackColor = SystemColors.Window;
-            btnGuardaryCerrar.Location = new Point(363, 316);
+            btnGuardaryCerrar.Location = new Point(370, 316);
             btnGuardaryCerrar.Name = "btnGuardaryCerrar";
             btnGuardaryCerrar.Size = new Size(150, 46);
             btnGuardaryCerrar.TabIndex = 15;
@@ -209,7 +209,7 @@
             // BtnGenerarOficio
             // 
             BtnGenerarOficio.BackColor = SystemColors.Window;
-            BtnGenerarOficio.Location = new Point(650, 167);
+            BtnGenerarOficio.Location = new Point(653, 167);
             BtnGenerarOficio.Name = "BtnGenerarOficio";
             BtnGenerarOficio.Size = new Size(150, 30);
             BtnGenerarOficio.TabIndex = 1;
@@ -220,7 +220,7 @@
             // BtnGuardarRespuesta
             // 
             BtnGuardarRespuesta.BackColor = SystemColors.Window;
-            BtnGuardarRespuesta.Location = new Point(647, 316);
+            BtnGuardarRespuesta.Location = new Point(657, 316);
             BtnGuardarRespuesta.Name = "BtnGuardarRespuesta";
             BtnGuardarRespuesta.Size = new Size(126, 48);
             BtnGuardarRespuesta.TabIndex = 0;
@@ -240,7 +240,7 @@
             // btnAsignarTicket
             // 
             btnAsignarTicket.BackColor = SystemColors.Window;
-            btnAsignarTicket.Location = new Point(519, 315);
+            btnAsignarTicket.Location = new Point(531, 315);
             btnAsignarTicket.Name = "btnAsignarTicket";
             btnAsignarTicket.Size = new Size(124, 48);
             btnAsignarTicket.TabIndex = 13;

@@ -48,8 +48,7 @@ namespace OficiosTI
             {
                 txtAsunto.Text = AsuntoPredefinido;
             }          
-                txtNombre.Text = nombreRemitente;
-             
+                txtNombre.Text = nombreRemitente;             
             if (!string.IsNullOrEmpty(Instruccion))
             {
                 textInstruccion.Text = Instruccion;

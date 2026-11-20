@@ -10,6 +10,7 @@ namespace OficiosTI
 {
     public partial class FrmOficioTicket : Form
     {
+
         private OficiosContext _context;
         private readonly Ticket _ticket;
         private OficioRespuestaService _service;
@@ -39,7 +40,7 @@ namespace OficiosTI
                     txtNumOf.Text = oficioExistente.NumeroConsecutivo;
                     cmbOficinas.SelectedValue = Convert.ToInt32(oficioExistente.Oficinas_Id);
                     cmbTipos.SelectedValue = Convert.ToInt32(oficioExistente.Tipo);
-                    // txtNumOf.ReadOnly = true;
+                 // txtNumOf.ReadOnly = true;
                     btnEliminarOficio.Enabled = true;
                 }
                 else
@@ -90,9 +91,7 @@ namespace OficiosTI
             else if (!esUsuarioGlobal && listaOficinas.Any())
             {
                 cmbOficinas.SelectedValue = listaOficinas.First().OficinasId;
-            }
-            // Opcional: permitir cambiar oficina solo a usuarios globales
-            // cmbOficinas.Enabled = esUsuarioGlobal;
+            }            
         }
 
         private void CargarTiposD()
@@ -125,6 +124,18 @@ namespace OficiosTI
 
         private void AsignarF_Click(object sender, EventArgs e)
         {
+            if (!_ticket.id_of.HasValue || _ticket.id_of.Value == 0)
+            {
+                MessageBox.Show(
+                    "No se tiene registrado un oficio de recepción.\n\n" +
+                    "Debe haber un oficio de entrada antes " +
+                    "de generar una respuesta.",
+                    "Oficio de entrada requerido",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
+
             if (cmbOficinas.SelectedIndex == -1)
             {
                 MessageBox.Show("Por favor seleccione una oficina.", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);

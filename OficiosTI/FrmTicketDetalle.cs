@@ -36,6 +36,12 @@ namespace OficiosTI
             CargarComboAnalista();
             CargarTicketsR();
             CargarAsignarOficinas();
+            //// BOTONES OCULTOS MOMENTANEAMENTE 
+            btnAsignarTicketOf.Visible = false;
+            btnAsignarTicket.Visible = false;
+            BtnGuardarRespuesta.Visible = false;
+            //// BOTONES OCULTOS MOMENTANEAMENTE 
+
             /// MOSTRAR EL COMBO DE SUPLENTE SOLO AL JEFE O AL SUPLENTE 
             var usuarioActual = _context.Usuarios
                                .Where(y => y.UsuarioDominio == usuarioDominioLogueado)
@@ -710,7 +716,7 @@ namespace OficiosTI
         }
 
         private void AsignarTicket(int? idAnalista, int? idOficina)
-        {
+        {   
             int usuarioDestinoId;
             string nombreUsuarioDestino;
             string mensajeHilo;
@@ -915,7 +921,7 @@ namespace OficiosTI
                 CmbAsignarOficina.SelectedIndex = -1;
                 CargarHilo();
                 MessageBox.Show($"Ticket asignado correctamente {NombreusuarioDestino}", "Proceso Completado", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                //          MessageBox.Show($"Ticket asignado correctamente.{jefeOficina.NombreCompleto}", "Proceso Completado", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            //  MessageBox.Show($"Ticket asignado correctamente.{jefeOficina.NombreCompleto}", "Proceso Completado", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {

@@ -13,6 +13,7 @@ namespace OficiosTI
     {
         private readonly OficiosContext _context;
         private OficioRespuestaService _service;
+        private readonly Ticket _ticket;
         public FrmTickets(OficiosContext context)
         {   
             _context = context;
@@ -29,14 +30,14 @@ namespace OficiosTI
             CargarStatus();
             CargarPrioridad();
             CargarComboSuplente();
-            // CargarComboAnalista();
+         // CargarComboAnalista();
             cmbOficina.SelectedIndexChanged +=
             cmbOficina_SelectedIndexChanged;
             string org = _service.ObtenerUnidadOrganizativa();
             int idOficina = _service.ObtenerUnidadOrgId(org);
-            ObtenerSegmentoDeRed();
-            AplicarPermisosInterfaz(idOficina);   //// BOTONES PARA ASIGNAR NUMERO DE OFICIO   /// FALTA MOVERLO A TABLA DE USUARIOS 
-            // permisos a los botones
+            ObtenerSegmentoDeRed();                       
+            AplicarPermisosInterfaz(idOficina);   //// BOTONES PARA ASIGNAR NUMERO DE OFICIO   /// FALTA MOVERLO A TABLA DE USUARIOS                     
+            /// permisos a los botones
             string usuarioDominioLogueado = _service.ObtenerDominioYUsuario();
             /// MOSTRAR EL COMBO DE SUPLENTE SOLO AL JEFE O AL SUPLENTE 
             var usuarioActual = _context.Usuarios
@@ -114,7 +115,7 @@ namespace OficiosTI
         }
 
         private void CargarAsignarOficinas()
-        {
+        {   
             cmbOficina.SelectedIndexChanged -=
             cmbOficina_SelectedIndexChanged;
             try
@@ -263,7 +264,7 @@ namespace OficiosTI
         private void CargarStatus()
         {
             var status = _context.Cat_TicketStatus
-                .Where(x => x.Cat_TicketStatusId > 1 && x.Cat_TicketStatusId <= 3)
+                .Where(x => x.Cat_TicketStatusId >= 1 && x.Cat_TicketStatusId <= 3)
                 .ToList();
             ComboStatus.DataSource = status;
             ComboStatus.DisplayMember = "Cat_TicketStatusStatus";
@@ -284,6 +285,7 @@ namespace OficiosTI
             ComboPrioridad.ValueMember = "Id";
             ComboPrioridad.SelectedIndex = 0;
         }
+
         /*private void CargarTickets()
           {
 
@@ -1102,38 +1104,126 @@ namespace OficiosTI
         //    }
         //}
 
+
         private void BtnGenerarOficio_Click(object sender, EventArgs e)
         {
             try
-            {
+            {                   
                 if (DataGridTickets.CurrentRow == null)
                 {
-                    MessageBox.Show("No hay ninguna fila seleccionada en el DataGrid.", "Depuración");
+                    MessageBox.Show(
+                        "Seleccione un ticket para generar el oficio.",
+                        "Validación",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
                     return;
-                }
-                var gridItem = (TicketGridModel)DataGridTickets.CurrentRow.DataBoundItem;
-                if (!string.IsNullOrEmpty(gridItem.NumeroOficio))
+                }                           
+                if (DataGridTickets.CurrentRow.DataBoundItem
+                    is not TicketGridModel gridItem)
                 {
-                    var r = MessageBox.Show(
-                        "Este ticket ya tiene oficio. ¿Desea editarlo?",
-                        "Oficio existente",
-                        MessageBoxButtons.YesNo);
-
-                    if (r == DialogResult.No)
-                        return;
-                }
+                    MessageBox.Show(
+                        "No se pudo obtener la información del ticket.",
+                        "Error",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Error);
+                    return;
+                }                
                 var ticket = ObtenerTicketSeleccionado();
-                new FrmOficioRespuesta(ticket, _context).ShowDialog();
+                if (ticket == null)
+                {
+                    MessageBox.Show(
+                        "No hay un ticket válido seleccionado.",
+                        "Validación",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                    return;
+                }            
+                if (!ticket.id_of.HasValue || ticket.id_of.Value == 0)
+                {
+                    MessageBox.Show(
+                        "No se tiene registrado un oficio de recepción.\n\n" +
+                        "Debe haber un oficio de entrada antes " +
+                        "de generar una respuesta.",
+                        "Oficio de entrada requerido",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                    return;
+                }              
+                if (!string.IsNullOrWhiteSpace(gridItem.NumeroOficio))
+                {
+                    DialogResult respuesta = MessageBox.Show(
+                        "Este ticket ya tiene un oficio de respuesta.\n\n" +
+                        "¿Desea editar el oficio existente?",
+                        "Oficio existente",
+                        MessageBoxButtons.YesNo,
+                        MessageBoxIcon.Question);
+                    if (respuesta != DialogResult.Yes)
+                        return;
+                }               
+                using (var formulario = new FrmOficioRespuesta(ticket, _context))
+                {
+                    formulario.ShowDialog(this);
+                }             
                 CargarTickets();
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"ERROR GRAVE:\n\n{ex.Message}\n\nDetalles técnicos:\n{ex.StackTrace}",
-                    "Error detectado",
+                MessageBox.Show(
+                    $"Ocurrió un error al generar el oficio.\n\n" +
+                    $"Detalle: {ex.Message}",
+                    "Error",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
         }
+
+
+
+        /*    private void BtnGenerarOficio_Click(object sender, EventArgs e)
+            {   
+                try
+                {
+                    if (_ticket.id_of == null || _ticket.id_of == 0)
+                    {
+                        MessageBox.Show("El ticket no tiene Oficio de entrada. No se puede contestar", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+
+                    if (_ticket == null)
+                    {
+                        MessageBox.Show("No hay un ticket válido seleccionado para esta operación.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        return;
+                    }
+
+                    if (DataGridTickets.CurrentRow == null)
+                    {
+                        MessageBox.Show("No hay ninguna fila seleccionada en el DataGrid.", "Depuración");
+                        return;
+                    }
+
+                    var gridItem = (TicketGridModel)DataGridTickets.CurrentRow.DataBoundItem;
+                    if (!string.IsNullOrEmpty(gridItem.NumeroOficio))
+                    {
+                        var r = MessageBox.Show(
+                            "Este ticket ya tiene oficio. ¿Desea editarlo?",
+                            "Oficio existente",
+                            MessageBoxButtons.YesNo);
+
+                        if (r == DialogResult.No)
+                            return;
+                    }
+                    var ticket = ObtenerTicketSeleccionado();
+                    new FrmOficioRespuesta(ticket, _context).ShowDialog();
+                    CargarTickets();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"ERROR GRAVE:\n\n{ex.Message}\n\nDetalles técnicos:\n{ex.StackTrace}",
+                    "Error detectado",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+                }
+            }*/
 
         private void ConfigurarGrid()
         {
@@ -1152,11 +1242,12 @@ namespace OficiosTI
             DataGridTickets.Columns["OficinasNombre"].HeaderText = "Oficina";
             DataGridTickets.Columns["Asignado"].HeaderText = "Asignado";
             ResaltarOficios();
-            //  AgregarColumnaOficio();    
+       //   AgregarColumnaOficio();    
             var col0 = DataGridTickets.Columns[0];
             col0.ReadOnly = true;
             col0.SortMode = DataGridViewColumnSortMode.NotSortable;
         //  col0.DefaultCellStyle.SelectionBackColor = DataGridTickets.DefaultCellStyle.BackColor;
+
         }
 
         private void ResaltarOficios()
@@ -1168,7 +1259,6 @@ namespace OficiosTI
                 var oficio = row.Cells["NumeroOficio"].Value;
                 var estado = row.Cells["Cat_TicketStatusId"].Value;
                 //   var estnom = row.Cells["Estado"].Value;
-
                 if (oficio != null && !string.IsNullOrWhiteSpace(oficio.ToString()))
                 {
                     row.Cells["NumeroOficio"].Style.ForeColor = Color.DarkGreen;
@@ -1209,8 +1299,9 @@ namespace OficiosTI
             ResaltarOficios();
         }
 
-        /*  private void AgregarColumnaOficio()
-           {
+       
+     /* private void AgregarColumnaOficio()
+        {
                if (DataGridTickets.Columns["AbrirOficio"] != null)
                    return;
                var col = new DataGridViewButtonColumn();
@@ -1220,10 +1311,10 @@ namespace OficiosTI
                col.UseColumnTextForButtonValue = true;
                col.Width = 60;
                DataGridTickets.Columns.Add(col);
-           }
-        */
+        }
+     */
         private void DataGridTickets_CellClick(object sender, DataGridViewCellEventArgs e)
-        {
+        {   
             if (e.RowIndex < 0)
                 return;
             if (e.ColumnIndex < 0)
@@ -1262,14 +1353,16 @@ namespace OficiosTI
             }
         }
         private void BtnLimpiar_Click(object sender, EventArgs e)
-        {
+        {   
             TextBuscar.Text = "";
             ComboPrioridad.SelectedIndex = -1;
             ComboStatus.SelectedIndex = -1;
+            CmbUsuario.SelectedIndex =-1;
             CargarTickets();
         }
+
         private void ActualizarIndicadores(List<TicketGridModel> tickets)
-        {
+        {   
             int total = tickets.Count;
             int respondidos = tickets.Count(t =>
                 !string.IsNullOrEmpty(t.NumeroOficio));
@@ -1280,7 +1373,7 @@ namespace OficiosTI
         }
 
         private void BtnAdjuntos_Click(object sender, EventArgs e)
-        {
+        {   
             var ticket = ObtenerTicketSeleccionado();
             if (ticket == null)
                 return;
@@ -1297,13 +1390,15 @@ namespace OficiosTI
 
         private void button1_Click(object sender, EventArgs e)
         {
+       
             if (DataGridTickets.CurrentRow == null)
             {
                 MessageBox.Show("Por favor, seleccione un ticket de la lista primero.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
+          
             var gridItem = (TicketGridModel)DataGridTickets.CurrentRow.DataBoundItem;
-            Ticket ticketSeleccionado = _context.Ticket.Find(gridItem.TicketId);
+            Ticket ticketSeleccionado = _context.Ticket.Find(gridItem.TicketId);            
             FrmOficioTicket FormAsignar = new FrmOficioTicket(ticketSeleccionado, _context);
             FormAsignar.ShowDialog();
         }
@@ -1444,10 +1539,6 @@ namespace OficiosTI
         }
 
 
-        /*     private void FrmTickets_Load(object sender, EventArgs e)
-             {
-
-             }
-        */
+       
     }
 }

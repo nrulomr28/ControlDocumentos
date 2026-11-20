@@ -39,7 +39,7 @@ namespace OficiosTI
 
         private void ActualizarIndicadores()
         {
-            int total =    _context.CapturaOficios.Count(resp => resp.Borrado == 0);
+            int total =    _context.CapturaOficios.Count(resp => resp.Borrado == 0 );
             int cerrados = _context.CapturaOficios.Count(resp => resp.Borrado == 0 && resp.Estatus == "CERRADO");
             int abiertos = _context.CapturaOficios.Count(resp => resp.Borrado == 0 && resp.Estatus == "ABIERTO");
             int proceso =  _context.CapturaOficios.Count(resp => resp.Borrado == 0 && resp.Estatus == "EN PROCESO");
@@ -263,7 +263,6 @@ namespace OficiosTI
                  ActualizarIndicadores();
              }
      */
-
 
         private void InicializarGrid()     /// OFICIOS CAPTURADOS POR DOCUMENTACION 
         {

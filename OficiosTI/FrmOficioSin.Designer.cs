@@ -43,7 +43,7 @@
             PanelHeader.Dock = DockStyle.Top;
             PanelHeader.Location = new Point(0, 0);
             PanelHeader.Name = "PanelHeader";
-            PanelHeader.Size = new Size(800, 50);
+            PanelHeader.Size = new Size(785, 50);
             PanelHeader.TabIndex = 4;
             // 
             // LabelTitulo
@@ -66,21 +66,20 @@
             btnCrearOficio.TabIndex = 5;
             btnCrearOficio.Text = "Crear Oficio";
             btnCrearOficio.UseVisualStyleBackColor = true;
-          //  btnCrearOficio.Click += btnCrearOficio_Click;
             // 
             // dataGridOficios
             // 
             dataGridOficios.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dataGridOficios.Location = new Point(15, 103);
             dataGridOficios.Name = "dataGridOficios";
-            dataGridOficios.Size = new Size(761, 317);
+            dataGridOficios.Size = new Size(758, 455);
             dataGridOficios.TabIndex = 6;
             // 
             // FrmOficioSin
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(800, 450);
+            ClientSize = new Size(785, 571);
             Controls.Add(dataGridOficios);
             Controls.Add(btnCrearOficio);
             Controls.Add(PanelHeader);
