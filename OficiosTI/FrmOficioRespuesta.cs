@@ -16,8 +16,7 @@ namespace OficiosTI
         private Ticket _ticket;
         private OficiosContext _context;
         private OficioRespuestaService _service;
-        private OficioRespuesta _oficioActual;   ///OFICIORESPUESTA   
-        
+        private OficioRespuesta _oficioActual;   ///OFICIORESPUESTA     
     //  private DestinatarioService _destinatarioService;
     //  private List<DestinatarioItem> _destinatariosCache;
     //  private bool _autocompletando = false;

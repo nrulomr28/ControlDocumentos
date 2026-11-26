@@ -25,7 +25,6 @@ namespace OficiosTI
         private OficioRespuesta _oficioActual;   ///OFICIORESPUESTA      
         // private NumOficio _oficioconse;
         private OficioRespuestaService _service;
-
         /* public FrmOficioNuevo(OficiosContext context, OficioRespuesta OficioResp)
            {
                InitializeComponent();
@@ -41,7 +40,6 @@ namespace OficiosTI
                CargarResp(OficioResp);
            }
         */
-
         public FrmOficioNuevo(OficiosContext context, OficioRespuesta OficioResp = null)
         {
             InitializeComponent();
@@ -74,7 +72,7 @@ namespace OficiosTI
         }
 
         private void CargarCopias()
-        {
+        {   
             var Copias = _context.Cat_Copias
                 .Where(x => x.Activo)
                 .ToList();

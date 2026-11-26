@@ -36,11 +36,11 @@ namespace OficiosTI
             CargarComboAnalista();
             CargarTicketsR();
             CargarAsignarOficinas();
-            //// BOTONES OCULTOS MOMENTANEAMENTE 
+            //// BOTONES OCULTOS MOMENTANEAMENTE *****
             btnAsignarTicketOf.Visible = false;
             btnAsignarTicket.Visible = false;
             BtnGuardarRespuesta.Visible = false;
-            //// BOTONES OCULTOS MOMENTANEAMENTE 
+            //// BOTONES OCULTOS MOMENTANEAMENTE ******
 
             /// MOSTRAR EL COMBO DE SUPLENTE SOLO AL JEFE O AL SUPLENTE 
             var usuarioActual = _context.Usuarios

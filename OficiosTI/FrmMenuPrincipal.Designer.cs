@@ -36,6 +36,8 @@
             btnbuscar = new Button();
             label1 = new Label();
             panel1 = new Panel();
+            btnArchivoHistorico = new Button();
+            label7 = new Label();
             btnCrearTicket = new Button();
             label5 = new Label();
             cmbTipoCaptura = new ComboBox();
@@ -51,7 +53,6 @@
             lblCerrados = new Label();
             lblAbiertos = new Label();
             label6 = new Label();
-            label7 = new Label();
             ((System.ComponentModel.ISupportInitialize)DataGridOficios).BeginInit();
             panel1.SuspendLayout();
             SuspendLayout();
@@ -70,7 +71,7 @@
             // btnCapturarOficio
             // 
             btnCapturarOficio.Font = new Font("Gotham", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            btnCapturarOficio.Location = new Point(3, 307);
+            btnCapturarOficio.Location = new Point(7, 276);
             btnCapturarOficio.Name = "btnCapturarOficio";
             btnCapturarOficio.Size = new Size(133, 45);
             btnCapturarOficio.TabIndex = 1;
@@ -81,7 +82,7 @@
             // btnPanelAdmin
             // 
             btnPanelAdmin.Font = new Font("Gotham", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            btnPanelAdmin.Location = new Point(3, 404);
+            btnPanelAdmin.Location = new Point(7, 373);
             btnPanelAdmin.Name = "btnPanelAdmin";
             btnPanelAdmin.Size = new Size(133, 45);
             btnPanelAdmin.TabIndex = 2;
@@ -132,6 +133,7 @@
             // panel1
             // 
             panel1.BackColor = SystemColors.GradientInactiveCaption;
+            panel1.Controls.Add(btnArchivoHistorico);
             panel1.Controls.Add(label7);
             panel1.Controls.Add(btnCrearTicket);
             panel1.Controls.Add(label5);
@@ -158,9 +160,29 @@
             panel1.Size = new Size(155, 746);
             panel1.TabIndex = 7;
             // 
+            // btnArchivoHistorico
+            // 
+            btnArchivoHistorico.Location = new Point(7, 438);
+            btnArchivoHistorico.Name = "btnArchivoHistorico";
+            btnArchivoHistorico.Size = new Size(133, 46);
+            btnArchivoHistorico.TabIndex = 12;
+            btnArchivoHistorico.Text = "Archivo Histórico";
+            btnArchivoHistorico.UseVisualStyleBackColor = true;
+            btnArchivoHistorico.Click += btnArchivoHistorico_Click;
+            // 
+            // label7
+            // 
+            label7.AutoSize = true;
+            label7.Font = new Font("Gotham", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            label7.Location = new Point(13, 51);
+            label7.Name = "label7";
+            label7.Size = new Size(115, 15);
+            label7.TabIndex = 9;
+            label7.Text = "Oficio/No Control";
+            // 
             // btnCrearTicket
             // 
-            btnCrearTicket.Location = new Point(3, 355);
+            btnCrearTicket.Location = new Point(7, 324);
             btnCrearTicket.Name = "btnCrearTicket";
             btnCrearTicket.Size = new Size(133, 47);
             btnCrearTicket.TabIndex = 8;
@@ -307,16 +329,6 @@
             label6.TabIndex = 8;
             label6.Text = "Bandeja de Oficios";
             // 
-            // label7
-            // 
-            label7.AutoSize = true;
-            label7.Font = new Font("Gotham", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label7.Location = new Point(13, 51);
-            label7.Name = "label7";
-            label7.Size = new Size(115, 15);
-            label7.TabIndex = 9;
-            label7.Text = "Oficio/No Control";
-            // 
             // FrmMenuPrincipal
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
@@ -363,5 +375,6 @@
         private Button btnCrearTicket;
         private Label label6;
         private Label label7;
+        private Button btnArchivoHistorico;
     }
 }

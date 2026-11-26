@@ -11,20 +11,20 @@ namespace OficiosTI
 {
     public partial class FrmCapOficios : Form
     {
-        private OficiosContext _context;      
+        private OficiosContext _context;
         private OficioRespuesta _oficioActual;    /// OFICIO ORIGEN 
         private OficioRespuestaService _service;
         private UsuarioContexto _usuarioActual;
         private readonly Ticket _ticket;        ///  TICKETS
         private int? _idOficioActual;  /// edicion o captura 
-        public FrmCapOficios( OficiosContext context, UsuarioContexto usuarioActual)
+        public FrmCapOficios(OficiosContext context, UsuarioContexto usuarioActual)
         {
-            InitializeComponent();              
+            InitializeComponent();
             _context = context;
             _usuarioActual = usuarioActual;
             _service = new OficioRespuestaService(_context);
             this.Text = $"Captura de Oficios - {_usuarioActual.NombreMostrar} ({_usuarioActual.UnidadOrganizativa})";
-         // CATALOGOS 
+            // CATALOGOS 
             CargarEjercicio();
             CargarReqTicket();
             CargarPrioridad();
@@ -43,7 +43,7 @@ namespace OficiosTI
             btnQuitarAdjunto.Visible = false;
             btnVerArchivo.Visible = false;
         /// CAMPOS CUANDO SE ACTUALIZA EL OFICIO 
-            txtSeguimiento.Visible= false;
+            txtSeguimiento.Visible = false;
             lblhistorial.Visible = false;
             dataGridTickets.Visible = false;
             cmbEstatus.Visible = false;
@@ -51,7 +51,7 @@ namespace OficiosTI
             lblEstado.Visible = false;
             lblAgregarSeguimiento.Visible = false;
             txtAgregarSeguimiento.Visible = false;
-            this.Font = new Font("Gotham", 10F, FontStyle.Regular, GraphicsUnit.Point);          
+            this.Font = new Font("Gotham", 10F, FontStyle.Regular, GraphicsUnit.Point);
         }
 
         public FrmCapOficios(OficiosContext context, UsuarioContexto usuarioActual, int idOficio, OficioRespuesta OficioResp = null)
@@ -62,43 +62,7 @@ namespace OficiosTI
             CargarDatosDelOficio(idOficio);
             CargarTicketsR(idOficio);
         }
-   
-  
-    /*  private void CargarTicketsR(int idOficio) ////// TICKETS RELACIONADOS DEL OFICIO 
-        {
-            try
-            {
-               
-                if (idOficio <= 0)
-                {
-                    dataGridTickets.DataSource = null;
-                    return;
-                }
-                var ticketsRelacionados = (from c in _context.CapturaOficios
-                                           join t in _context.Ticket on c.CapturaOficioId equals t.id_of
-                                           join r in _context.OficioRespuesta on t.TicketId equals r.TicketId
-                                           join o in _context.Oficinas on t.OficinasId equals o.OficinasId
-                                           join s in _context.Cat_TicketStatus on t.Cat_TicketStatusId equals s.Cat_TicketStatusId                                         
-                                           where t.id_of == idOficio
-                                           orderby t.TicketId
-                                           select new
-                                           {
-                                               Ticket = t.TicketId,
-                                            // Remitente = t.TicketPersona,
-                                            // Asunto = t.TicketMensaje,
-                                               Oficina = o.OficinasNombre,
-                                               Estado = s.Cat_TicketStatusStatus,
-                                               OficioRespuesta = r.NumeroOficio, 
-                                           }).ToList();
-                dataGridTickets.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-                dataGridTickets.DataSource = ticketsRelacionados;
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Error al cargar los tickets relacionados: {ex.Message}", "Error de Base de Datos", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-        }
-    */
+
         private void CargarTicketsR(int idOficio)       /// TICKETS RELACIONADOS DEL OFICIO 
         {
             try
@@ -108,9 +72,9 @@ namespace OficiosTI
                     dataGridTickets.DataSource = null;
                     return;
                 }
-                var ticketsRelacionados = (from t in _context.Ticket                                           
+                var ticketsRelacionados = (from t in _context.Ticket
                                            join r in _context.OficioRespuesta on t.TicketId equals r.TicketId into respuestas
-                                           from r in respuestas.DefaultIfEmpty()                                              
+                                           from r in respuestas.DefaultIfEmpty()
                                            join o in _context.Oficinas on t.OficinasId equals o.OficinasId
                                            join s in _context.Cat_TicketStatus on t.Cat_TicketStatusId equals s.Cat_TicketStatusId
                                            where t.id_of == idOficio
@@ -121,7 +85,7 @@ namespace OficiosTI
                                                // Remitente = t.TicketPersona,
                                                // Asunto = t.TicketMensaje,
                                                Oficina = o.OficinasNombre,
-                                               Estado = s.Cat_TicketStatusStatus,                                              
+                                               Estado = s.Cat_TicketStatusStatus,
                                                OficioRespuesta = r != null ? r.NumeroOficio : "----"
                                            }).ToList();
                 dataGridTickets.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
@@ -136,7 +100,7 @@ namespace OficiosTI
 
         // CARGAR DATOS DEL OFICIO POR ID  PARA EDICION 
         private void CargarDatosDelOficio(int id)
-        {   
+        {
             txtSeguimiento.Visible = true;
             lblhistorial.Visible = true;
             dataGridTickets.Visible = true;
@@ -147,7 +111,7 @@ namespace OficiosTI
             txtAgregarSeguimiento.Visible = true;
             var oficio = _context.CapturaOficios.Find(id);
             if (oficio != null)
-            {                
+            {
                 AjustarTamanioPorTipo(oficio.TipoCaptura);
                 CargarTicketsR(id);
                 var seguimientoDatos = _context.TSeguimiento
@@ -229,7 +193,7 @@ namespace OficiosTI
                 this.Text = $"Detalle de Oficio - Número: {oficio.NumeroOficio}";
             }
         }
-               
+
         private void AjustarTamanioPorTipo(string tipoCaptura)
         {
             switch (tipoCaptura)
@@ -237,15 +201,16 @@ namespace OficiosTI
                 case "Oficio":
                     this.Size = new System.Drawing.Size(1030, 842);
                     break;
-              
+
                 default:
                     this.Size = new System.Drawing.Size(1030, 842);
                     break;
             }
         }
 
-        /*     private void CargarDatosDelOficio(int id)
-             {
+        /*  
+        private void CargarDatosDelOficio(int id)
+        {
                  txtSeguimiento.Visible = true;
                  lblhistorial.Visible = true;
                  dataGridTickets.Visible = true;
@@ -337,8 +302,8 @@ namespace OficiosTI
                      }
                      this.Text = $"Detalle de Oficio - Número: {oficio.NumeroOficio}";
                  }
-             }
-             // CARGAR DATOS DEL OFICIO POR ID 
+         }
+         // CARGAR DATOS DEL OFICIO POR ID 
         */
         /// BOTON PARA VER EL ARCHIVO CARGADO 
         private void btnVerArchivo_Click(object sender, EventArgs e)    /// VER EL ARCHIVO PDF DE INGRESO 
@@ -347,7 +312,7 @@ namespace OficiosTI
             {
                 var archivoAdjunto = _context.Archivo.FirstOrDefault(a => a.OficioId == _idOficioActual.Value);
                 if (archivoAdjunto != null && archivoAdjunto.ArchivoArchivo != null)
-                {                 
+                {
                     string rutaTemporal = Path.Combine(Path.GetTempPath(), archivoAdjunto.ArchivoNombre);
                     File.WriteAllBytes(rutaTemporal, archivoAdjunto.ArchivoArchivo);
                     System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo()
@@ -392,7 +357,7 @@ namespace OficiosTI
             CmbClasif.SelectedIndex = -1;
         }
 
-   
+
         ///  -- COMBO ESTATUS DEL OFICIO 
         private List<Cat_Status> _estatus;
         private void CargarEstadosO()
@@ -416,13 +381,13 @@ namespace OficiosTI
             _todosLosRemitentes = _context.Remitente.ToList();
             CmbRemitente.DataSource = _todosLosRemitentes;
             CmbRemitente.DisplayMember = "RemitenteNombre";
-            CmbRemitente.ValueMember   = "RemitenteId";
+            CmbRemitente.ValueMember = "RemitenteId";
             CmbRemitente.SelectedIndex = -1;
             CmbRemitente.DropDownStyle = ComboBoxStyle.DropDown;
             CmbRemitente.AutoCompleteMode = AutoCompleteMode.None;
             CmbRemitente.TextUpdate -= CmbRemitente_TextUpdate;
             CmbRemitente.TextUpdate += CmbRemitente_TextUpdate;
-            CmbRemitente.KeyPress   += CmbRemitente_KeyPress;
+            CmbRemitente.KeyPress += CmbRemitente_KeyPress;
             CmbRemitente.Validating -= CmbRemitente_Validating;
             CmbRemitente.Validating += CmbRemitente_Validating;
         }
@@ -430,7 +395,6 @@ namespace OficiosTI
         private void CmbRemitente_Validating(object sender, System.ComponentModel.CancelEventArgs e)   /// VALIDACION DEL COMBO DE REMITENTE SE ENCUENTRE EN BD 
         {
             string textoIngresado = CmbRemitente.Text.Trim();
-
             if (string.IsNullOrWhiteSpace(textoIngresado))
             {
                 return;
@@ -454,11 +418,10 @@ namespace OficiosTI
             e.KeyChar = char.ToUpper(e.KeyChar);
         }
 
-       
+
         private void CmbRemitente_TextUpdate(object sender, EventArgs e)
         {
             CmbRemitente.TextUpdate -= CmbRemitente_TextUpdate;
-
             string textoBusqueda = CmbRemitente.Text;
             int cursorPosition = CmbRemitente.SelectionStart;
 
@@ -506,7 +469,7 @@ namespace OficiosTI
             cmbCargoRemitente.AutoCompleteMode = AutoCompleteMode.None;
             cmbCargoRemitente.TextUpdate -= cmbCargoRemitente_TextUpdate;
             cmbCargoRemitente.TextUpdate += cmbCargoRemitente_TextUpdate;
-            cmbCargoRemitente.KeyPress   += cmbCargoRemitente_KeyPress;
+            cmbCargoRemitente.KeyPress += cmbCargoRemitente_KeyPress;
             cmbCargoRemitente.Validating -= cmbCargoRemitente_Validating;
             cmbCargoRemitente.Validating += cmbCargoRemitente_Validating;
         }
@@ -548,10 +511,8 @@ namespace OficiosTI
         private void cmbCargoRemitente_TextUpdate(object sender, EventArgs e)
         {
             cmbCargoRemitente.TextUpdate -= cmbCargoRemitente_TextUpdate;
-
             string textoBusquedaD = cmbCargoRemitente.Text;
             int cursorPositionD = cmbCargoRemitente.SelectionStart;
-
             if (string.IsNullOrWhiteSpace(textoBusquedaD))
             {
                 cmbCargoRemitente.DataSource = _listaDependencias;
@@ -562,8 +523,6 @@ namespace OficiosTI
                 var filtradoD = _listaDependencias
                    .Where(r => r.DependenciaNombre.IndexOf(textoBusquedaD, StringComparison.OrdinalIgnoreCase) >= 0)
                    .ToList();
-
-
                 if (filtradoD.Count > 0)
                 {
                     cmbCargoRemitente.DataSource = filtradoD;
@@ -571,7 +530,6 @@ namespace OficiosTI
                 }
                 else
                 {
-
                     cmbCargoRemitente.DroppedDown = false;
                 }
             }
@@ -585,8 +543,8 @@ namespace OficiosTI
 
 
         // COMBO DESTINATARIOS 
-        private List<Destinatario> _todosLosDestinatarios; 
-     
+        private List<Destinatario> _todosLosDestinatarios;
+
         private void CargarDestinatarios()
         {
             _todosLosDestinatarios = _context.Destinatario.ToList();
@@ -596,7 +554,7 @@ namespace OficiosTI
             CmbDestinatario.SelectedIndex = -1;
             CmbDestinatario.DropDownStyle = ComboBoxStyle.DropDown;
             CmbDestinatario.AutoCompleteMode = AutoCompleteMode.None;
-            CmbDestinatario.KeyPress   += CmbDestinatario_KeyPress;
+            CmbDestinatario.KeyPress += CmbDestinatario_KeyPress;
             CmbDestinatario.TextUpdate -= CmbDestinatario_TextUpdate;
             CmbDestinatario.TextUpdate += CmbDestinatario_TextUpdate;
             CmbDestinatario.Validating -= CmbDestinatario_Validating;
@@ -674,18 +632,18 @@ namespace OficiosTI
 
         // COMBO CARGOS DESTINATARIOS 
         private void CargoDestinatario()
-        {     
+        {
             cmbCargoDestinatario.DataSource = _listaDependencias.ToList();
             cmbCargoDestinatario.DisplayMember = "DependenciaNombre";
             cmbCargoDestinatario.ValueMember = "DependenciaId";
             cmbCargoDestinatario.SelectedIndex = -1;
             cmbCargoDestinatario.DropDownStyle = ComboBoxStyle.DropDown;
             cmbCargoDestinatario.AutoCompleteMode = AutoCompleteMode.None;
-       
+
             cmbCargoDestinatario.TextUpdate -= cmbCargoDestinatario_TextUpdate;
             cmbCargoDestinatario.TextUpdate += cmbCargoDestinatario_TextUpdate;
-            cmbCargoDestinatario.KeyPress   -= cmbCargoDestinatario_KeyPress;
-            cmbCargoDestinatario.KeyPress   += cmbCargoDestinatario_KeyPress;
+            cmbCargoDestinatario.KeyPress -= cmbCargoDestinatario_KeyPress;
+            cmbCargoDestinatario.KeyPress += cmbCargoDestinatario_KeyPress;
             cmbCargoDestinatario.Validating -= cmbCargoDestinatario_Validating;
             cmbCargoDestinatario.Validating += cmbCargoDestinatario_Validating;
         }
@@ -788,6 +746,7 @@ namespace OficiosTI
 
             }.ToList();
 
+            CmbTicket.DropDownStyle = ComboBoxStyle.DropDownList;
             CmbTicket.DataSource = listaticket;
             CmbTicket.DisplayMember = "Nombre";
             CmbTicket.ValueMember = "Id";
@@ -1145,7 +1104,7 @@ namespace OficiosTI
 
         // BOTON PARA GUARDAR EL OFICIO O ACTUALIZARLO 
         private void btnGuardar_Click(object sender, EventArgs e)
-        {
+        {   
             if (string.IsNullOrWhiteSpace(CmbTipo.Text))
             {
                 MessageBox.Show("Seleccione el tipo de captura", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -1154,9 +1113,9 @@ namespace OficiosTI
             }
             /// Validacion de oficios 
             if (CmbTipo.Text.Trim().ToUpper() == "RECIBIDO")
-            {   
-                string numOficio = TxtNumOficio.Text.Trim().ToUpper();               
-                if (string.IsNullOrWhiteSpace(numOficio) || numOficio.Contains("[") || numOficio.Contains("]") || numOficio.Contains("*") 
+            {
+                string numOficio = TxtNumOficio.Text.Trim().ToUpper();
+                if (string.IsNullOrWhiteSpace(numOficio) || numOficio.Contains("[") || numOficio.Contains("]") || numOficio.Contains("*")
                                                          || numOficio.Contains("Ñ") || numOficio.Contains("´") || numOficio.Any(char.IsWhiteSpace))
                 {
                     MessageBox.Show("El Oficio está vacío o contiene caracteres inválidos.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -1174,7 +1133,7 @@ namespace OficiosTI
                 {
                     MessageBox.Show($"La Dependencia '{dependencia}' no es válida.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return;
-                }                
+                }
                 // VALIDACIÓN SSP
                 // ------------------*****
                 if (dependencia == "SSP")
@@ -1187,16 +1146,14 @@ namespace OficiosTI
                         MessageBox.Show("El número de oficio y el año deben ser numéricos.", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Error);
                         return;
                     }
-                   
                     string[] areasValidas = { "OM", "DGPR", "DGTE", "DA", "SUBPPCRS", "CAI", "DGJ", "UT", "UG", "SO", "SL" };
-                    string[] subareasValidas = { "DGRS", "DRH", "DRF", "DRMYSG","DTI", "DRM", "DRF", "SRH", "DGRS", "DA", "ORF","OTI", "ORM", "DGAI", "DGTE" };
-                    List<string> siglasNiveles = partes.Take(partes.Length - 2).ToList();                    
+                    string[] subareasValidas = { "DGRS", "DRH", "DRF", "DRMYSG", "DTI", "DRM", "DRF", "SRH", "DGRS", "DA", "ORF", "OTI", "ORM", "DGAI", "DGTE" };
+                    List<string> siglasNiveles = partes.Take(partes.Length - 2).ToList();
                     if (siglasNiveles.Count > 1 && !areasValidas.Contains(siglasNiveles[1]))
                     {
                         MessageBox.Show($"El Área '{siglasNiveles[1]}' no es válida.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                         return;
                     }
-                                      
                     for (int i = 2; i < siglasNiveles.Count; i++)
                     {
                         if (!subareasValidas.Contains(siglasNiveles[i]))
@@ -1210,80 +1167,86 @@ namespace OficiosTI
             }
 
             if (string.IsNullOrWhiteSpace(_rutaArchivoTemporal))
-            { 
+            {
                 MessageBox.Show("Falta adjuntar el oficio", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
-            if (string.IsNullOrWhiteSpace(CmbTipo.Text)) 
-            { 
+
+            if (string.IsNullOrWhiteSpace(CmbTipo.Text))
+            {
                 MessageBox.Show("Seleccione el tipo de captura", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return; 
+                return;
             }
+
             if (!DateRecepcion.Checked)
-            { 
-                MessageBox.Show("Por favor, marca la casilla y selecciona una fecha de recepción.", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning); 
+            {
+                MessageBox.Show("Por favor, marca la casilla y selecciona una fecha de recepción.", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 DateRecepcion.Focus();
                 return;
             }
+
             if (string.IsNullOrWhiteSpace(CmbRemitente.Text))
-            { 
+            {
                 MessageBox.Show("Seleccione el remitente", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                CmbRemitente.Focus(); 
+                CmbRemitente.Focus();
                 return;
             }
+
             if (string.IsNullOrWhiteSpace(cmbCargoRemitente.Text))
             {
                 MessageBox.Show("Seleccione el cargo del remitente", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 cmbCargoRemitente.Focus();
                 return;
             }
+
             if (string.IsNullOrWhiteSpace(CmbDestinatario.Text))
             {
                 MessageBox.Show("Seleccione el destinatario", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 CmbDestinatario.Focus();
                 return;
             }
+
             if (string.IsNullOrWhiteSpace(cmbCargoDestinatario.Text))
             {
                 MessageBox.Show("Seleccione el cargo del destinatario", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 cmbCargoDestinatario.Focus();
                 return;
-            }         
+            }
             if (!DateDocumento.Checked)
             {
                 MessageBox.Show("Por favor, marca la casilla y selecciona una fecha de documento.", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                DateDocumento.Focus(); 
+                DateDocumento.Focus();
                 return;
             }
             if (string.IsNullOrWhiteSpace(CmbPrioridad.Text))
             {
                 MessageBox.Show("Debe seleccionar la prioridad del oficio.", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return; 
+                return;
             }
-            if (CmbTipo.Text == "RECIBIDO" && string.IsNullOrWhiteSpace(CmbTicket.Text)) 
-            { 
+            if (CmbTipo.Text == "RECIBIDO" && string.IsNullOrWhiteSpace(CmbTicket.Text))
+            {
                 MessageBox.Show("Requiere Ticket????.", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                CmbTicket.Focus(); 
+                CmbTicket.Focus();
                 return;
             }
             if (string.IsNullOrWhiteSpace(TextPeticion.Text))
-            { 
+            {
                 MessageBox.Show("Escriba la petición del oficio", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return; 
-            }
-            if (string.IsNullOrWhiteSpace(TextAsunto.Text)) 
-            { 
-                MessageBox.Show("Escriba el asunto del oficio", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning); 
                 return;
             }
-            if (string.IsNullOrWhiteSpace(CmbClasif.Text)) 
-            { 
+            if (string.IsNullOrWhiteSpace(TextAsunto.Text))
+            {
+                MessageBox.Show("Escriba el asunto del oficio", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            if (string.IsNullOrWhiteSpace(CmbClasif.Text))
+            {
                 MessageBox.Show("Escriba la clasificación del oficio", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
-            if (string.IsNullOrWhiteSpace(TextFolioIni.Text)) 
-            { 
-                MessageBox.Show("Escriba el Folio del oficio", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning); 
+            if (string.IsNullOrWhiteSpace(TextFolioIni.Text))
+            {
+                MessageBox.Show("Escriba el Folio del oficio", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             if (!TextFolioIni.Text.Trim().All(char.IsDigit))
@@ -1293,42 +1256,41 @@ namespace OficiosTI
                 return;
             }
             int FolioIni;
-            if (!int.TryParse(TextFolioIni.Text, out FolioIni)) 
-            { 
+            if (!int.TryParse(TextFolioIni.Text, out FolioIni))
+            {
                 MessageBox.Show("Por favor, ingrese un número válido en el folio inicial.", "Error de formato", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 TextFolioIni.Focus();
                 return;
             }
-            int? folioFinNullable = null; 
+            int? folioFinNullable = null;
             if (!string.IsNullOrWhiteSpace(TextFolioFin.Text))
             {
-                if (!TextFolioFin.Text.Trim().All(char.IsDigit)) 
-                { 
-                    MessageBox.Show("El campo de Folio final solo acepta caracteres numéricos.", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning); 
-                    TextFolioFin.Focus(); 
-                    return; 
+                if (!TextFolioFin.Text.Trim().All(char.IsDigit))
+                {
+                    MessageBox.Show("El campo de Folio final solo acepta caracteres numéricos.", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    TextFolioFin.Focus();
+                    return;
                 }
                 int FolioFin;
                 if (!int.TryParse(TextFolioFin.Text, out FolioFin))
-                { 
-                    MessageBox.Show("El folio final debe ser un número válido.", "Error de formato", MessageBoxButtons.OK, MessageBoxIcon.Error); 
-                    TextFolioFin.Focus(); 
-                    return; 
+                {
+                    MessageBox.Show("El folio final debe ser un número válido.", "Error de formato", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    TextFolioFin.Focus();
+                    return;
                 }
                 if (FolioIni > FolioFin)
-                { 
+                {
                     MessageBox.Show("El folio inicial no puede ser mayor al final.", "Error de validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     TextFolioIni.Focus();
-                    return; 
+                    return;
                 }
-                folioFinNullable = FolioFin; 
+                folioFinNullable = FolioFin;
             }
             if (string.IsNullOrWhiteSpace(TextUbicacion.Text))
-            { 
+            {
                 MessageBox.Show("Escriba la ubicación física del oficio", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return; 
+                return;
             }
-
             try
             { /// obtener el usuario anterior
                 string usuariodominio = _service.ObtenerDominioYUsuario();
@@ -1336,13 +1298,13 @@ namespace OficiosTI
                                                 .Where(y => y.UsuarioDominio == usuariodominio)
                                                 .Select(y => y.UsuarioAnterior)
                                                 .FirstOrDefault();
-                int idOficioGuardado = 0; 
+                int idOficioGuardado = 0;
                 if (_idOficioActual.HasValue && _idOficioActual.Value > 0)
                 {
                     // actualizar el oficio 
                     var oficioEditar = _context.CapturaOficios.Find(_idOficioActual.Value);
                     if (oficioEditar != null)
-                    {   
+                    {
                         oficioEditar.TipoCaptura = CmbTipo.Text.ToUpper();
                         if (CmbTipo.Text == "ENVIADO")
                         {
@@ -1361,17 +1323,18 @@ namespace OficiosTI
                         oficioEditar.Remitente = CmbRemitente.SelectedValue != null ? (int)CmbRemitente.SelectedValue : (int?)null;
                         oficioEditar.CargoRemitente = cmbCargoRemitente.SelectedValue != null ? (int)cmbCargoRemitente.SelectedValue : (int?)null;
                         oficioEditar.Destinatario = CmbDestinatario.SelectedValue != null ? (int)CmbDestinatario.SelectedValue : (int?)null;
-                        oficioEditar.CargoDestinatario = cmbCargoDestinatario.SelectedValue != null ? (int)cmbCargoDestinatario.SelectedValue : (int?)null;                       
+                        oficioEditar.CargoDestinatario = cmbCargoDestinatario.SelectedValue != null ? (int)cmbCargoDestinatario.SelectedValue : (int?)null;
                         oficioEditar.Prioridad = CmbPrioridad.Text;
                         oficioEditar.Peticion = TextPeticion.Text.Trim().ToUpper();
                         oficioEditar.Asunto = TextAsunto.Text.Trim().ToUpper(); ;
                         oficioEditar.FolioInicio = FolioIni.ToString();
-                        oficioEditar.FolioFin = folioFinNullable?.ToString();                            
+                        oficioEditar.FolioFin = folioFinNullable?.ToString();
                         oficioEditar.Clasificacion = CmbClasif.Text.Trim();
                         oficioEditar.UbicacionFisica = TextUbicacion.Text.Trim().ToUpper();
                         oficioEditar.Estatus = cmbEstatus.Text.Trim();
                         _context.SaveChanges();
-                        if (string.IsNullOrWhiteSpace(txtAgregarSeguimiento.Text) is false)                        
+
+                        if (string.IsNullOrWhiteSpace(txtAgregarSeguimiento.Text) is false)
                         {
                             idOficioGuardado = oficioEditar.CapturaOficioId;
                             var segMod = new TSeguimiento
@@ -1384,14 +1347,14 @@ namespace OficiosTI
                             };
                             _context.TSeguimiento.Add(segMod);
                             _context.SaveChanges();
-                        }                       
+                        }
                     }
                 }
                 else
-                {  
+                {   
                     // guardar uno nuevo 
                     CapturaOficios nuevoOficio = new CapturaOficios
-                    {  
+                    {
                         TipoCaptura = CmbTipo.Text.ToUpper(),
                         Anio = CmbEjercicio.SelectedValue != null ? (int)CmbEjercicio.SelectedValue : (int?)null,
                         FechaRecepcion = DateRecepcion.Checked ? DateRecepcion.Value.Date : (DateTime?)null,
@@ -1419,41 +1382,42 @@ namespace OficiosTI
                     };
                     _context.CapturaOficios.Add(nuevoOficio);
                     _context.SaveChanges();
-                    idOficioGuardado = nuevoOficio.CapturaOficioId;                   
+                    idOficioGuardado = nuevoOficio.CapturaOficioId;
                     // Seguimiento de oficio
-                    var nuevoseguimiento = new TSeguimiento 
-                    { 
+                    var nuevoseguimiento = new TSeguimiento
+                    {
                         TSeguimientoSeguimiento = "CAPTURA DEL OFICIO",
                         OficioId = idOficioGuardado,
                         TSeguimientoFecha = DateTime.Now,
-                        TSeguimientoNombreUsuario = usuariodominio,                        
+                        TSeguimientoNombreUsuario = usuariodominio,
                         TSeguimientoUsuarioId = idusuario
                     };
                     _context.TSeguimiento.Add(nuevoseguimiento);
                     _context.SaveChanges();
                 }
-                
+
                 if (!string.IsNullOrEmpty(_rutaArchivoTemporal) && System.IO.File.Exists(_rutaArchivoTemporal))
-                {
+                {   
                     try
                     {
                         byte[] bytes = System.IO.File.ReadAllBytes(_rutaArchivoTemporal);
                         var archivoExistente = _context.Archivo.FirstOrDefault(a => a.OficioId == idOficioGuardado);
 
                         if (archivoExistente != null)
-                        {                            
+                        {
                             archivoExistente.ArchivoNombre = System.IO.Path.GetFileName(_rutaArchivoTemporal);
                             archivoExistente.ArchivoArchivo = bytes;
                             archivoExistente.ArchivoFecha = DateTime.Now;
                         }
                         else
-                        {                           
+                        {
                             var archivo = new Archivo
                             {
                                 ArchivoNombre = System.IO.Path.GetFileName(_rutaArchivoTemporal),
-                                ArchivoArchivo = bytes, 
-                                ArchivoFecha = DateTime.Now, 
-                                OficioId = idOficioGuardado
+                                ArchivoArchivo = bytes,
+                                ArchivoFecha = DateTime.Now,
+                                OficioId = idOficioGuardado,
+                             
                             };
                             _context.Archivo.Add(archivo);
                         }
@@ -1465,19 +1429,21 @@ namespace OficiosTI
                         MessageBox.Show("El registro se guardó, pero el archivo fue rechazado por la base de datos.\n\nMotivo: " + errorReal, "Advertencia", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                         return;
                     }
-                }                             
+                }
+
                 MessageBox.Show("El oficio y su archivo se guardaron correctamente.", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 if (CmbTicket.Text.Trim().Equals("SI", StringComparison.OrdinalIgnoreCase))    /// SI REQUIERE TICKET SE MUESTRA LA OPCION 
-                {                    
+                {
                     using (FrmCrearTicket frmCrearTicket = new FrmCrearTicket(_context, _usuarioActual))
                     {
                         frmCrearTicket.IdOficioVinculado = idOficioGuardado;
                         frmCrearTicket.AsuntoPredefinido = TextAsunto.Text.Trim();
-                        frmCrearTicket.Instruccion = TextPeticion.Text.Trim();                      
-                        // frmCrearTicket.RemitentePredefinido = CmbRemitente.Text.Trim();
+                        frmCrearTicket.Instruccion = TextPeticion.Text.Trim();
+                     // frmCrearTicket.RemitentePredefinido = CmbRemitente.Text.Trim();
                         frmCrearTicket.ShowDialog();
                     }
                 }
+
                 this.DialogResult = DialogResult.OK;
                 this.Close();
             }
@@ -1517,5 +1483,7 @@ namespace OficiosTI
             btnAdjuntar.Text = "Adjuntar archivo";
             btnQuitarAdjunto.Visible = false;
         }
+
+        
     }
 }

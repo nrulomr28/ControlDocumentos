@@ -5,7 +5,6 @@
         private System.ComponentModel.IContainer components = null;
 
         private Panel PanelHeader;
-        private Label LabelTitulo;
 
         private Panel PanelFiltros;
         private Label LabelBuscar;
@@ -24,12 +23,6 @@
         private Button BtnGenerarOficio;
         private Button BtnLimpiar;
 
-        private Panel PanelIndicadores;
-
-        private Label LabelTotalTickets;
-        private Label LabelRespondidos;
-        private Label LabelPendientes;
-
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -43,11 +36,11 @@
             DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
             PanelHeader = new Panel();
-            lbSegmento = new Label();
-            lbDominio = new Label();
             lbUser = new Label();
-            LabelTitulo = new Label();
             PanelFiltros = new Panel();
+            LabelPendientes = new Label();
+            LabelRespondidos = new Label();
+            LabelTotalTickets = new Label();
             cmbOficina = new ComboBox();
             lbOficina = new Label();
             lbUsuario = new Label();
@@ -72,74 +65,40 @@
             BtnAbrirTicket = new Button();
             BtnAdjuntos = new Button();
             BtnGenerarOficio = new Button();
-            PanelIndicadores = new Panel();
-            LabelTotalTickets = new Label();
-            LabelRespondidos = new Label();
-            LabelPendientes = new Label();
             PanelHeader.SuspendLayout();
             PanelFiltros.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)DataGridTickets).BeginInit();
             PanelAcciones.SuspendLayout();
-            PanelIndicadores.SuspendLayout();
             SuspendLayout();
             // 
             // PanelHeader
             // 
             PanelHeader.BackColor = Color.FromArgb(31, 58, 95);
-            PanelHeader.Controls.Add(lbSegmento);
-            PanelHeader.Controls.Add(lbDominio);
             PanelHeader.Controls.Add(lbUser);
-            PanelHeader.Controls.Add(LabelTitulo);
             PanelHeader.Dock = DockStyle.Top;
-            PanelHeader.Location = new Point(0, 40);
+            PanelHeader.Font = new Font("Gotham", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            PanelHeader.Location = new Point(0, 0);
             PanelHeader.Name = "PanelHeader";
-            PanelHeader.Size = new Size(1485, 50);
+            PanelHeader.Size = new Size(1485, 42);
             PanelHeader.TabIndex = 3;
-            // 
-            // lbSegmento
-            // 
-            lbSegmento.AutoSize = true;
-            lbSegmento.ForeColor = Color.White;
-            lbSegmento.Location = new Point(831, 32);
-            lbSegmento.Name = "lbSegmento";
-            lbSegmento.Size = new Size(38, 15);
-            lbSegmento.TabIndex = 3;
-            lbSegmento.Text = "label1";
-            // 
-            // lbDominio
-            // 
-            lbDominio.AutoSize = true;
-            lbDominio.ForeColor = Color.White;
-            lbDominio.Location = new Point(500, 32);
-            lbDominio.Name = "lbDominio";
-            lbDominio.Size = new Size(38, 15);
-            lbDominio.TabIndex = 2;
-            lbDominio.Text = "label1";
             // 
             // lbUser
             // 
             lbUser.AutoSize = true;
+            lbUser.Font = new Font("Gotham", 11.9999981F, FontStyle.Bold, GraphicsUnit.Point, 0);
             lbUser.ForeColor = Color.White;
-            lbUser.Location = new Point(3, 0);
+            lbUser.Location = new Point(8, 14);
             lbUser.Name = "lbUser";
-            lbUser.Size = new Size(38, 15);
+            lbUser.Size = new Size(62, 19);
             lbUser.TabIndex = 1;
-            lbUser.Text = "label1";
-            // 
-            // LabelTitulo
-            // 
-            LabelTitulo.AutoSize = true;
-            LabelTitulo.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
-            LabelTitulo.ForeColor = Color.White;
-            LabelTitulo.Location = new Point(3, 26);
-            LabelTitulo.Name = "LabelTitulo";
-            LabelTitulo.Size = new Size(73, 21);
-            LabelTitulo.TabIndex = 0;
-            LabelTitulo.Text = "Tickets -";
+            lbUser.Text = "lbUser";
             // 
             // PanelFiltros
             // 
-            PanelFiltros.BackColor = Color.FromArgb(244, 246, 249);
+            PanelFiltros.BackColor = SystemColors.GradientInactiveCaption;
+            PanelFiltros.Controls.Add(LabelPendientes);
+            PanelFiltros.Controls.Add(LabelRespondidos);
+            PanelFiltros.Controls.Add(LabelTotalTickets);
             PanelFiltros.Controls.Add(cmbOficina);
             PanelFiltros.Controls.Add(lbOficina);
             PanelFiltros.Controls.Add(lbUsuario);
@@ -157,10 +116,37 @@
             PanelFiltros.Controls.Add(BtnBuscar);
             PanelFiltros.Controls.Add(BtnLimpiar);
             PanelFiltros.Dock = DockStyle.Left;
-            PanelFiltros.Location = new Point(0, 90);
+            PanelFiltros.Location = new Point(0, 42);
             PanelFiltros.Name = "PanelFiltros";
-            PanelFiltros.Size = new Size(220, 707);
+            PanelFiltros.Size = new Size(220, 755);
             PanelFiltros.TabIndex = 1;
+            // 
+            // LabelPendientes
+            // 
+            LabelPendientes.AutoSize = true;
+            LabelPendientes.Location = new Point(19, 624);
+            LabelPendientes.Name = "LabelPendientes";
+            LabelPendientes.Size = new Size(93, 15);
+            LabelPendientes.TabIndex = 13;
+            LabelPendientes.Text = "LabelPendientes";
+            // 
+            // LabelRespondidos
+            // 
+            LabelRespondidos.AutoSize = true;
+            LabelRespondidos.Location = new Point(19, 595);
+            LabelRespondidos.Name = "LabelRespondidos";
+            LabelRespondidos.Size = new Size(103, 15);
+            LabelRespondidos.TabIndex = 12;
+            LabelRespondidos.Text = "LabelRespondidos";
+            // 
+            // LabelTotalTickets
+            // 
+            LabelTotalTickets.AutoSize = true;
+            LabelTotalTickets.Location = new Point(20, 566);
+            LabelTotalTickets.Name = "LabelTotalTickets";
+            LabelTotalTickets.Size = new Size(98, 15);
+            LabelTotalTickets.TabIndex = 11;
+            LabelTotalTickets.Text = "LabelTotalTickets";
             // 
             // cmbOficina
             // 
@@ -202,7 +188,7 @@
             // 
             lblSuplenteAsignado.AutoSize = true;
             lblSuplenteAsignado.Font = new Font("Gotham", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            lblSuplenteAsignado.Location = new Point(8, 527);
+            lblSuplenteAsignado.Location = new Point(8, 521);
             lblSuplenteAsignado.Name = "lblSuplenteAsignado";
             lblSuplenteAsignado.Size = new Size(126, 15);
             lblSuplenteAsignado.TabIndex = 3;
@@ -274,9 +260,9 @@
             LabelStatus.AutoSize = true;
             LabelStatus.Location = new Point(15, 140);
             LabelStatus.Name = "LabelStatus";
-            LabelStatus.Size = new Size(39, 15);
+            LabelStatus.Size = new Size(42, 15);
             LabelStatus.TabIndex = 4;
-            LabelStatus.Text = "Status";
+            LabelStatus.Text = "Estado";
             // 
             // ComboStatus
             // 
@@ -288,11 +274,13 @@
             // 
             // BtnBuscar
             // 
+            BtnBuscar.BackColor = Color.White;
             BtnBuscar.Location = new Point(15, 310);
             BtnBuscar.Name = "BtnBuscar";
             BtnBuscar.Size = new Size(180, 35);
             BtnBuscar.TabIndex = 6;
             BtnBuscar.Text = "Buscar";
+            BtnBuscar.UseVisualStyleBackColor = false;
             BtnBuscar.Click += BtnBuscar_Click;
             // 
             // BtnLimpiar
@@ -328,12 +316,12 @@
             DataGridTickets.DefaultCellStyle = dataGridViewCellStyle2;
             DataGridTickets.Dock = DockStyle.Fill;
             DataGridTickets.EnableHeadersVisualStyles = false;
-            DataGridTickets.Location = new Point(220, 90);
+            DataGridTickets.Location = new Point(220, 42);
             DataGridTickets.MultiSelect = false;
             DataGridTickets.Name = "DataGridTickets";
             DataGridTickets.ReadOnly = true;
             DataGridTickets.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            DataGridTickets.Size = new Size(1265, 707);
+            DataGridTickets.Size = new Size(1265, 755);
             DataGridTickets.TabIndex = 0;
             DataGridTickets.CellClick += DataGridTickets_CellClick;
             DataGridTickets.CellDoubleClick += DataGridTickets_CellDoubleClick;
@@ -411,47 +399,6 @@
             BtnGenerarOficio.Text = "Generar Oficio";
             BtnGenerarOficio.Click += BtnGenerarOficio_Click;
             // 
-            // PanelIndicadores
-            // 
-            PanelIndicadores.BackColor = Color.White;
-            PanelIndicadores.Controls.Add(LabelTotalTickets);
-            PanelIndicadores.Controls.Add(LabelRespondidos);
-            PanelIndicadores.Controls.Add(LabelPendientes);
-            PanelIndicadores.Dock = DockStyle.Top;
-            PanelIndicadores.Location = new Point(0, 0);
-            PanelIndicadores.Name = "PanelIndicadores";
-            PanelIndicadores.Size = new Size(1485, 40);
-            PanelIndicadores.TabIndex = 4;
-            // 
-            // LabelTotalTickets
-            // 
-            LabelTotalTickets.AutoSize = true;
-            LabelTotalTickets.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            LabelTotalTickets.Location = new Point(250, 10);
-            LabelTotalTickets.Name = "LabelTotalTickets";
-            LabelTotalTickets.Size = new Size(0, 15);
-            LabelTotalTickets.TabIndex = 0;
-            // 
-            // LabelRespondidos
-            // 
-            LabelRespondidos.AutoSize = true;
-            LabelRespondidos.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            LabelRespondidos.ForeColor = Color.DarkGreen;
-            LabelRespondidos.Location = new Point(450, 10);
-            LabelRespondidos.Name = "LabelRespondidos";
-            LabelRespondidos.Size = new Size(0, 15);
-            LabelRespondidos.TabIndex = 1;
-            // 
-            // LabelPendientes
-            // 
-            LabelPendientes.AutoSize = true;
-            LabelPendientes.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            LabelPendientes.ForeColor = Color.DarkRed;
-            LabelPendientes.Location = new Point(650, 10);
-            LabelPendientes.Name = "LabelPendientes";
-            LabelPendientes.Size = new Size(0, 15);
-            LabelPendientes.TabIndex = 2;
-            // 
             // FrmTickets
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
@@ -462,7 +409,6 @@
             Controls.Add(PanelFiltros);
             Controls.Add(PanelAcciones);
             Controls.Add(PanelHeader);
-            Controls.Add(PanelIndicadores);
             Name = "FrmTickets";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Tickets TI";
@@ -472,8 +418,6 @@
             PanelFiltros.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)DataGridTickets).EndInit();
             PanelAcciones.ResumeLayout(false);
-            PanelIndicadores.ResumeLayout(false);
-            PanelIndicadores.PerformLayout();
             ResumeLayout(false);
         }
 
@@ -481,8 +425,6 @@
         private Button btnOficios;
         private Button btnSinTicket;
         private Label lbUser;
-        private Label lbDominio;
-        private Label lbSegmento;
         private Button btnSuplente;
         private ComboBox cmbSuplente;
         private Label lblSuplente;
@@ -491,5 +433,8 @@
         private Label lbOficina;
         private Label lbUsuario;
         private ComboBox CmbUsuario;
+        private Label LabelPendientes;
+        private Label LabelRespondidos;
+        private Label LabelTotalTickets;
     }
 }

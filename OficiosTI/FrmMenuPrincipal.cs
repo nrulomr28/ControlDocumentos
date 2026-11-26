@@ -39,13 +39,13 @@ namespace OficiosTI
 
         private void ActualizarIndicadores()
         {
-            int total =    _context.CapturaOficios.Count(resp => resp.Borrado == 0 );
+            int total = _context.CapturaOficios.Count(resp => resp.Borrado == 0);
             int cerrados = _context.CapturaOficios.Count(resp => resp.Borrado == 0 && resp.Estatus == "CERRADO");
             int abiertos = _context.CapturaOficios.Count(resp => resp.Borrado == 0 && resp.Estatus == "ABIERTO");
-            int proceso =  _context.CapturaOficios.Count(resp => resp.Borrado == 0 && resp.Estatus == "EN PROCESO");
-            lblAbiertosTotal.Text = $"Total: {abiertos}";
-            lblCerradosTotal.Text = $"Cerrados: {cerrados}";
-            lblEnProcesoTotal.Text = $"Proceso: {proceso}";
+            int proceso = _context.CapturaOficios.Count(resp => resp.Borrado == 0 && resp.Estatus  == "EN PROCESO");
+            lblAbiertosTotal.Text =  $"Total:    {abiertos}";
+            lblCerradosTotal.Text =  $"Cerrados: {cerrados}";
+            lblEnProcesoTotal.Text = $"Proceso:  {proceso }";
         }
 
         private void DataGridOficios_DataBindingComplete(object sender, DataGridViewBindingCompleteEventArgs e)
@@ -96,7 +96,6 @@ namespace OficiosTI
             }
         }
 
-
         private void CargarEstado()
         {
             var listaEstado = new[]
@@ -136,133 +135,18 @@ namespace OficiosTI
             }
         }
 
-        private void btnPanelAdmin_Click(object sender, EventArgs e)
+        private void btnPanelAdmin_Click(object sender, EventArgs e)   //// panel de tickets
         {
             using (FrmTickets frmPanel = new FrmTickets(_context))
             {
                 frmPanel.ShowDialog();
-
             }
         }
-
+    
         private void btnSalir_Click(object sender, EventArgs e)
         {
             Application.Exit();
-        }
-
-        /*   private void InicializarGrid()    /// OFICIOS CAPTURADOS POR DOCUMENTACION 
-                {
-                    DataGridOficios.AutoGenerateColumns = true;
-                    if (_context != null)
-                    {
-                        var historialOficios = (from resp in _context.CapturaOficios
-                                                join remi in _context.Remitente
-                                                on resp.Remitente equals remi.RemitenteId
-                                                join desti in _context.Destinatario
-                                                on resp.Destinatario equals desti.DestinatarioId
-
-
-                                                join ticket in _context.Ticket
-                                                on resp.CapturaOficioId equals ticket.id_of into remiGroup
-                                                from remiLeft in remiGroup.DefaultIfEmpty()
-
-                                                where resp.Activo == 1
-                                                // where resp.Oficinas_Id == 3
-                                                //  where resp.TicketId == 0 || resp.TicketId == null
-                                                orderby resp.CapturaOficioId descending
-                                                select new
-                                                {
-                                                    CapOficio = resp.CapturaOficioId,
-                                                    TipoCaptura = resp.TipoCaptura,
-                                                    Estado = resp.Estatus,
-                                                    NumOficio = resp.NumeroOficio,
-                                                    TipoDocumento = resp.TipoDocumento,
-                                                    Asunto = resp.Asunto,
-                                                    Peticion = resp.Peticion,
-                                                    NumeroControl = resp.FolioInicio,
-                                                    Remitente = remi.RemitenteNombre,
-                                                    Destinatario = desti.DestinatarioNombre,
-                                                    RequiereTicket = resp.RequiereTicket,
-                                                    OficioRespuesta = resp.OficioRespuestaId
-
-                                                })
-                                                // .OrderByDescending(resp => resp.CapOficio)
-                                                .ToList();
-                        DataGridOficios.DataSource = historialOficios;
-                        if (DataGridOficios.Columns.Contains("CapOficioId"))
-                        {
-                            DataGridOficios.Columns["CapOficioId"].Visible = false;
-                        }
-
-                    }
-                    ConfigurarGrid();
-                    ActualizarIndicadores();
-                }
-             */
-        /*     private void InicializarGrid()
-             {
-                 DataGridOficios.AutoGenerateColumns = true;
-                 if (_context != null)
-                 {
-
-                     var consultaBD = (from resp in _context.CapturaOficios
-                                       join remi in _context.Remitente
-                                       on resp.Remitente equals remi.RemitenteId
-                                       join desti in _context.Destinatario
-                                       on resp.Destinatario equals desti.DestinatarioId                               
-                                       join ticket in _context.Ticket
-                                       on resp.CapturaOficioId equals ticket.id_of into ticketGroup
-                                       where resp.Activo == 1
-                                       orderby resp.CapturaOficioId descending
-                                       select new
-                                       {
-                                           CapOficio = resp.CapturaOficioId,
-                                           TipoCaptura = resp.TipoCaptura,
-                                           Estado = resp.Estatus,
-                                           NumOficio = resp.NumeroOficio,
-                                           TipoDocumento = resp.TipoDocumento,
-                                           Asunto = resp.Asunto,
-                                           Peticion = resp.Peticion,
-                                           NumeroControl = resp.FolioInicio,
-                                           Remitente = remi.RemitenteNombre,
-                                           Destinatario = desti.DestinatarioNombre,
-                                           RequiereTicket = resp.RequiereTicket,
-                                           OficioRespuesta = resp.OficioRespuestaId,
-
-
-                                           ListaTickets = ticketGroup.Select(t => t.id_of)
-                                       }).ToList();
-
-                     var historialOficios = consultaBD.Select(x => new
-                     {
-                         x.CapOficio,
-                         x.TipoCaptura,
-                         x.Estado,
-                         x.NumOficio,
-                         x.TipoDocumento,
-                         x.Asunto,
-                         x.Peticion,
-                         x.NumeroControl,
-                         x.Remitente,
-                         x.Destinatario,
-                         x.RequiereTicket,
-                         x.OficioRespuesta,                   
-                         Tickets = x.ListaTickets.Any() ? string.Join(", ", x.ListaTickets) : "Sin Ticket"
-
-                     }).ToList();
-
-                     DataGridOficios.DataSource = historialOficios;
-
-                     if (DataGridOficios.Columns.Contains("CapOficio"))
-                     {
-                         DataGridOficios.Columns["CapOficio"].Visible = false;
-                     }
-                 }
-
-                 ConfigurarGrid();
-                 ActualizarIndicadores();
-             }
-     */
+        }            
 
         private void InicializarGrid()     /// OFICIOS CAPTURADOS POR DOCUMENTACION 
         {
@@ -302,7 +186,6 @@ namespace OficiosTI
                          x.RequiereTicket.ToString().Trim().ToUpper() == "SI" &&
                          !x.ListaTickets.Any()
                      );
-
                     lblTicketFaltante.Text = $"Generar Tickets: {totalPendientes}";
                     string textoTickets = "";
                     int ticketspendientes = 0;
@@ -335,7 +218,7 @@ namespace OficiosTI
                         x.Remitente,
                         x.Destinatario,
                         x.RequiereTicket,
-                        // x.OficioRespuesta,
+                     // x.OficioRespuesta,
                         Tickets = textoTickets
                     };
                 }).ToList();
@@ -363,15 +246,17 @@ namespace OficiosTI
             }
         }
 
+
         private void ConfigurarGrid()
         {
             DataGridOficios.SuspendLayout();
             DataGridOficios.DefaultCellStyle.Font = new Font("Gotham", 9, FontStyle.Regular);
             DataGridOficios.ColumnHeadersDefaultCellStyle.Font = new Font("Gotham", 11, FontStyle.Bold);
             DataGridOficios.EnableHeadersVisualStyles = false;
-            DataGridOficios.ColumnHeadersDefaultCellStyle.BackColor = Color.MidnightBlue; // Color de fondo
+            DataGridOficios.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(30, 58, 95); ; // Color de fondo
             DataGridOficios.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;        // Color de letra
             DataGridOficios.ColumnHeadersDefaultCellStyle.Font = new Font(DataGridOficios.Font, FontStyle.Bold);
+            DataGridOficios.BorderStyle = BorderStyle.None;        
             foreach (DataGridViewColumn col in DataGridOficios.Columns)
             {
                 col.SortMode = DataGridViewColumnSortMode.Automatic;
@@ -396,6 +281,7 @@ namespace OficiosTI
             DataGridOficios.ResumeLayout();
             ResaltarOficios();
         }
+
         private void SetColumnHeader(string columnName, string headerText, Color? backColor = null, Color? foreColor = null)
         {
             if (DataGridOficios.Columns.Contains(columnName))
@@ -447,7 +333,6 @@ namespace OficiosTI
                             row.DefaultCellStyle.BackColor = Color.WhiteSmoke;
                             row.Cells["NumOficio"].Style.ForeColor = Color.CornflowerBlue;
                             break;
-
                         case "CERRADO":
                             row.Cells["NumOficio"].Style.ForeColor = Color.CornflowerBlue;
                             row.Cells["Estado"].Style.ForeColor = Color.CornflowerBlue;
@@ -569,6 +454,7 @@ namespace OficiosTI
                         Tickets = textoTickets
                     };
                 }).ToList();
+
                 DataGridOficios.DataSource = historialOficios;
 
                 if (DataGridOficios.Columns.Contains("CapOficio"))
@@ -580,14 +466,24 @@ namespace OficiosTI
             }
         }
 
-        private void btnCrearTicket_Click(object sender, EventArgs e)
-        {   
+        private void btnCrearTicket_Click(object sender, EventArgs e)     /// boton para crear tickets 
+        {
             using (FrmCrearTicket frmTicket = new FrmCrearTicket(_context, _usuarioActual))
             {
                 frmTicket.ShowDialog();
                 //  frmTicket.IdOficioVinculado = idOficioGuardado;
                 //  frmTicket.AsuntoPredefinido = TextAsunto.Text.Trim();
                 //  frmTicket.Instruccion = TextPeticion.Text.Trim();
+            }
+        }
+
+        private void btnArchivoHistorico_Click(object sender, EventArgs e)     /// boton para el archivo historico de pdfs
+        {
+            using (FrmArchivoHistorico frmArchivo = new FrmArchivoHistorico(_context, _usuarioActual))
+            {
+                frmArchivo.ShowDialog();
+                frmArchivo.Size = new System.Drawing.Size(1030, 567);
+
             }
         }
 

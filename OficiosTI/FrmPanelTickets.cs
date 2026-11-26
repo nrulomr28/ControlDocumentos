@@ -71,6 +71,7 @@ namespace OficiosTI
             var frm = new FrmAdjuntos(ticket.TicketId, _context);
             frm.ShowDialog();
         }
+
         private void BtnAbrirTicket_Click(object sender, EventArgs e)
         {
             var ticket = ObtenerTicketSeleccionado();
@@ -78,6 +79,7 @@ namespace OficiosTI
                 return;
             new FrmTicketDetalle(ticket, _context).ShowDialog();
         }
+
         private void BtnGenerarOficio_Click(object sender, EventArgs e)
         {
             try
@@ -176,7 +178,7 @@ namespace OficiosTI
             int miOficinaId = _service.ObtenerUnidadOrgId(_service.ObtenerUnidadOrganizativa());
             DateTime fechaLimite = DateTime.Now.AddMonths(-2);
             var query = _context.Ticket.AsQueryable();
-             if (_service.EsUsuarioGlobal())
+            if (_service.EsUsuarioGlobal())
             {
                 query = query.Where(t => t.id_of != null && t.Cat_TicketStatusId >= 1);
             }

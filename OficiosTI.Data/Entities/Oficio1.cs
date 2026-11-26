@@ -16,8 +16,10 @@ namespace OficiosTI.Data.Entities
         // public int? OficioNoControl { get; set; }    
         public string? OficioNoOficio { get; set; }
         public short? OficioAnio { get; set; }
+        public int RemitenteId { get; set; }
+        public int? DependenciaId { get; set; }  // ID DE LA DEPENDENCIA 
+        public string? OficioAsunto { get; set; } /// TEXTO DEL ASUNTO 
 
-        // public int RemitenteId { get; set; }
         /* [Key] public int? OficioId { get; set; } /// ID DE LA TABLA 
            public int? OficioNoControl { get; set; }   /// USO DESCONOCIDO 
            public short? OficioAnio { get; set; }     /// AÑO DE CAPTURA 
@@ -28,12 +30,11 @@ namespace OficiosTI.Data.Entities
            public string? OficioNoOficio { get; set; }   /// CAMPO DE TEXTO DONDE VA EL OFICIO SSP /OM/DTI/1691/2026
            public DateTime? OficioFechaDocumento { get; set; }  /// fecha y hora         
            public int? Cat_TipoRecepcionId { get; set; }   // LLEVAN UNA O ????
-           public int? RemitenteId { get; set; }   // ID DEL REMITENTE 
-           public int? DependenciaId { get; set; }  // ID DE LA DEPENDENCIA 
+           public int? RemitenteId { get; set; }   // ID DEL REMITENTE           
            public int ?DestinatarioId {  get; set; }  /// ID DEL DESTINATARIO 
            public int? Cat_AsuntosId { get; set; } // ID DEL CATALOGO DE ASUNTOS 
            public string? OficioPrioridad { get; set; } /// NORMAL O URGENTE 
-           public string? OficioAsunto { get; set; } /// TEXTO DEL ASUNTO 
+          
            public int? Oficio_Archivo { get; set; } ///1 o 0 ????
            public int? OficioCentroTrabajo { get; set; }   /// ID DEL CATALOGO DE CENTROS DE TRABAJO 
            public DateTime? OficioFechaRecepcion { get; set; }

@@ -14,28 +14,30 @@ namespace OficiosTI
         private readonly OficiosContext _context;
         private OficioRespuestaService _service;
         private readonly Ticket _ticket;
+      //  private readonly UsuarioContexto _usuarioActual;
         public FrmTickets(OficiosContext context)
-        {   
+        {
             _context = context;
             _service = new OficioRespuestaService(_context);
             InitializeComponent();
             InicializarGrid();
             CargarTickets();
+            this.Text = "Bandeja de Tickets";
             DataGridTickets.DataBindingComplete += DataGridTickets_DataBindingComplete;
             DataGridTickets.CellClick += DataGridTickets_CellClick;
             DataGridTickets.CellFormatting += DataGridTickets_CellFormatting;
             CargarUser();
-            CargarDominio();
-            ObtenerOrganizacion();
+       //   CargarDominio();
+        //  ObtenerOrganizacion();
             CargarStatus();
             CargarPrioridad();
             CargarComboSuplente();
-         // CargarComboAnalista();
+            // CargarComboAnalista();
             cmbOficina.SelectedIndexChanged +=
             cmbOficina_SelectedIndexChanged;
             string org = _service.ObtenerUnidadOrganizativa();
             int idOficina = _service.ObtenerUnidadOrgId(org);
-            ObtenerSegmentoDeRed();                       
+     //     ObtenerSegmentoDeRed();
             AplicarPermisosInterfaz(idOficina);   //// BOTONES PARA ASIGNAR NUMERO DE OFICIO   /// FALTA MOVERLO A TABLA DE USUARIOS                     
             /// permisos a los botones
             string usuarioDominioLogueado = _service.ObtenerDominioYUsuario();
@@ -115,7 +117,7 @@ namespace OficiosTI
         }
 
         private void CargarAsignarOficinas()
-        {   
+        {
             cmbOficina.SelectedIndexChanged -=
             cmbOficina_SelectedIndexChanged;
             try
@@ -234,28 +236,32 @@ namespace OficiosTI
         protected override void OnLoad(EventArgs e)
         {
             base.OnLoad(e);
-            SigelicXPTheme.ApplyForm(this);
-            SigelicXPTheme.ApplyStartButton(BtnAdjuntos);
+         //   SigelicXPTheme.ApplyForm(this);
+         //   SigelicXPTheme.ApplyStartButton(BtnAdjuntos);
         }
 
         private void CargarUser()
         {
-            lbUser.Text = $"Usuario: {_service.ObtenerNombreUsuarioRed()}";
+          
+            lbUser.Text = $"Hola: {_service.ObtenerNombreUsuarioRed()}, Oficina: {_service.ObtenerUnidadOrganizativa()}";
         }
 
-        private void CargarDominio()
-        {
-            lbDominio.Text = $"USUARIO Y DOMINIO: {_service.ObtenerDominioYUsuario()}";
-        }
+    //    private void CargarDominio()
+      //  {
+       //     lbDominio.Text = $"USUARIO Y DOMINIO: {_service.ObtenerDominioYUsuario()}";
+      //  }
 
-        private void ObtenerSegmentoDeRed()
-        {
-            lbSegmento.Text = $"Segmento: {_service.ObtenerSegmentoDeRed()}";
-        }
-        private void ObtenerOrganizacion()
-        {
-            LabelTitulo.Text = $"Tickets - {_service.ObtenerUnidadOrganizativa()} TI";
-        }
+   //     private void ObtenerSegmentoDeRed()
+     //   {
+       //     lbSegmento.Text = $"Segmento: {_service.ObtenerSegmentoDeRed()}";
+    //    }
+
+
+
+   //     private void ObtenerOrganizacion()
+   //     {
+         //   LabelTitulo.Text = $"Tickets - {_service.ObtenerUnidadOrganizativa()} TI";
+    //    }
 
         private void InicializarGrid()
         {
@@ -392,7 +398,7 @@ namespace OficiosTI
         }
 
         private void CargarComboSuplente()
-        {
+        {   
             try
             {
                 int miOficinaId = _service.ObtenerUnidadOrgId(_service.ObtenerUnidadOrganizativa());
@@ -837,7 +843,7 @@ namespace OficiosTI
         //}
 
         private void BtnBuscar_Click(object sender, EventArgs e)
-        {   
+        {
             try
             {
                 string texto = TextBuscar.Text.Trim();
@@ -1106,9 +1112,9 @@ namespace OficiosTI
 
 
         private void BtnGenerarOficio_Click(object sender, EventArgs e)
-        {
+        {   
             try
-            {                   
+            {
                 if (DataGridTickets.CurrentRow == null)
                 {
                     MessageBox.Show(
@@ -1117,7 +1123,7 @@ namespace OficiosTI
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Warning);
                     return;
-                }                           
+                }
                 if (DataGridTickets.CurrentRow.DataBoundItem
                     is not TicketGridModel gridItem)
                 {
@@ -1127,7 +1133,7 @@ namespace OficiosTI
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Error);
                     return;
-                }                
+                }
                 var ticket = ObtenerTicketSeleccionado();
                 if (ticket == null)
                 {
@@ -1137,7 +1143,7 @@ namespace OficiosTI
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Warning);
                     return;
-                }            
+                }
                 if (!ticket.id_of.HasValue || ticket.id_of.Value == 0)
                 {
                     MessageBox.Show(
@@ -1148,7 +1154,7 @@ namespace OficiosTI
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Warning);
                     return;
-                }              
+                }
                 if (!string.IsNullOrWhiteSpace(gridItem.NumeroOficio))
                 {
                     DialogResult respuesta = MessageBox.Show(
@@ -1159,11 +1165,11 @@ namespace OficiosTI
                         MessageBoxIcon.Question);
                     if (respuesta != DialogResult.Yes)
                         return;
-                }               
+                }
                 using (var formulario = new FrmOficioRespuesta(ticket, _context))
                 {
                     formulario.ShowDialog(this);
-                }             
+                }
                 CargarTickets();
             }
             catch (Exception ex)
@@ -1241,12 +1247,15 @@ namespace OficiosTI
             DataGridTickets.Columns["NumeroOficio"].HeaderText = "Oficio";
             DataGridTickets.Columns["OficinasNombre"].HeaderText = "Oficina";
             DataGridTickets.Columns["Asignado"].HeaderText = "Asignado";
+            DataGridTickets.DefaultCellStyle.Font =
+               new Font("Gotham", 9.5F);
+            DataGridTickets.ColumnHeadersDefaultCellStyle.Font = new Font("Gotham", 11, FontStyle.Bold);
             ResaltarOficios();
-       //   AgregarColumnaOficio();    
+            //   AgregarColumnaOficio();    
             var col0 = DataGridTickets.Columns[0];
             col0.ReadOnly = true;
             col0.SortMode = DataGridViewColumnSortMode.NotSortable;
-        //  col0.DefaultCellStyle.SelectionBackColor = DataGridTickets.DefaultCellStyle.BackColor;
+            //  col0.DefaultCellStyle.SelectionBackColor = DataGridTickets.DefaultCellStyle.BackColor;
 
         }
 
@@ -1299,22 +1308,22 @@ namespace OficiosTI
             ResaltarOficios();
         }
 
-       
-     /* private void AgregarColumnaOficio()
-        {
-               if (DataGridTickets.Columns["AbrirOficio"] != null)
-                   return;
-               var col = new DataGridViewButtonColumn();
-               col.Name = "AbrirOficio";
-               col.HeaderText = "Documento";
-               col.Text = "📄";
-               col.UseColumnTextForButtonValue = true;
-               col.Width = 60;
-               DataGridTickets.Columns.Add(col);
-        }
-     */
+
+        /* private void AgregarColumnaOficio()
+           {
+                  if (DataGridTickets.Columns["AbrirOficio"] != null)
+                      return;
+                  var col = new DataGridViewButtonColumn();
+                  col.Name = "AbrirOficio";
+                  col.HeaderText = "Documento";
+                  col.Text = "📄";
+                  col.UseColumnTextForButtonValue = true;
+                  col.Width = 60;
+                  DataGridTickets.Columns.Add(col);
+           }
+        */
         private void DataGridTickets_CellClick(object sender, DataGridViewCellEventArgs e)
-        {   
+        {
             if (e.RowIndex < 0)
                 return;
             if (e.ColumnIndex < 0)
@@ -1353,16 +1362,16 @@ namespace OficiosTI
             }
         }
         private void BtnLimpiar_Click(object sender, EventArgs e)
-        {   
+        {
             TextBuscar.Text = "";
             ComboPrioridad.SelectedIndex = -1;
             ComboStatus.SelectedIndex = -1;
-            CmbUsuario.SelectedIndex =-1;
+            CmbUsuario.SelectedIndex = -1;
             CargarTickets();
         }
 
         private void ActualizarIndicadores(List<TicketGridModel> tickets)
-        {   
+        {
             int total = tickets.Count;
             int respondidos = tickets.Count(t =>
                 !string.IsNullOrEmpty(t.NumeroOficio));
@@ -1373,7 +1382,7 @@ namespace OficiosTI
         }
 
         private void BtnAdjuntos_Click(object sender, EventArgs e)
-        {   
+        {
             var ticket = ObtenerTicketSeleccionado();
             if (ticket == null)
                 return;
@@ -1390,15 +1399,15 @@ namespace OficiosTI
 
         private void button1_Click(object sender, EventArgs e)
         {
-       
+
             if (DataGridTickets.CurrentRow == null)
             {
                 MessageBox.Show("Por favor, seleccione un ticket de la lista primero.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
-          
+
             var gridItem = (TicketGridModel)DataGridTickets.CurrentRow.DataBoundItem;
-            Ticket ticketSeleccionado = _context.Ticket.Find(gridItem.TicketId);            
+            Ticket ticketSeleccionado = _context.Ticket.Find(gridItem.TicketId);
             FrmOficioTicket FormAsignar = new FrmOficioTicket(ticketSeleccionado, _context);
             FormAsignar.ShowDialog();
         }
@@ -1415,7 +1424,6 @@ namespace OficiosTI
             FrmOficioTicket formAsignar = new FrmOficioTicket(ticketNulo, _context);
             formAsignar.ShowDialog();
         }
-
 
         /*   private void btnSuplente_Click(object sender, EventArgs e)
            {
@@ -1538,7 +1546,9 @@ namespace OficiosTI
             }
         }
 
-
-       
+        private void btBuscarArchivo_Click(object sender, EventArgs e)
+        {
+           
+        }
     }
 }

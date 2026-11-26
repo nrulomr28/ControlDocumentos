@@ -23,7 +23,7 @@ namespace OficiosTI.Data.Entities
         public int? CargoRemitente { get; set; }
         public int? Destinatario { get; set; }
         public int? CargoDestinatario { get; set; }
-        public string? RequiereTicket { get; set; }
+        public string RequiereTicket { get; set; }
         public string? Prioridad { get; set; }
         public string? Peticion { get; set; }
         public string? Asunto { get; set; }

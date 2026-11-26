@@ -11,6 +11,7 @@ public class OficiosContext : DbContext
     {
     }
     public DbSet<Ticket> Ticket { get; set; }
+
     public DbSet<HiloTicket> HiloTicket { get; set; }
     public DbSet<Oficinas> Oficinas { get; set; }
     public DbSet<OficioRespuesta> OficioRespuesta { get; set; }
@@ -31,4 +32,16 @@ public class OficiosContext : DbContext
     public DbSet<CatClasificacion> CatClasificacion  {  get; set; } // Clasificacion archivatoria 
     public DbSet<Cat_Status> Cat_Status { get; set; } // catalogo de estados del oficio 
     public DbSet<Usuarios>Usuarios { get; set; } /// nueva tabla de usuarios 
+    public DbSet<ArchivoHistorico>ArchivoHistorico { get; set; } // tabla Archivos historicos <=2021
+
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+        modelBuilder.Entity<Ticket>()
+            .ToTable("Ticket", "dbo", tb =>
+            {
+                tb.UseSqlOutputClause(false);
+            });
+    }
 }

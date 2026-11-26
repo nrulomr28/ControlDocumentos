@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 namespace OficiosTI.Data.Entities
 {
     public class OficioRespuesta
-    {
+    {   
         public int OficioRespuestaId { get; set; }
         public int? TicketId { get; set; }
         public string NumeroOficio { get; set; }
@@ -28,7 +28,6 @@ namespace OficiosTI.Data.Entities
         public Firmante? Firmante { get; set; }
         public int?OficioId { get; set; }   //// OFICIO DE DONDE SALIO EL TICKET
         public int? RespuestaId { get; set; }   /// TABLA DONDE SE ENCUENTRA EL CONSECUTIVO DEL OFICIO 
-        public int Borrado {  get; set; }
-
+        public int? Borrado {  get; set; }
     }
 }
